@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from .encode import (
     BIOCLIP_CONFIG,
+    BIOCLIP_CONFIG_SHA,
     BIOCLIP_REPO,
     BIOCLIP_REVISION,
     BIOCLIP_SHA,
@@ -60,9 +61,8 @@ def main():
     paths = []
     if args.kind == "bioclip":
         model_path = args.cache / "models" / "bioclip-2"
-        # Also verify the preprocessing config, not just the weights.
-        cfg_sha = "1bf947e96e943fe50efd5c3e26c37f843a2fa3c358967719a68c8a6d17ce68c8"
-        for file, checksum in ((BIOCLIP_WEIGHTS, BIOCLIP_SHA), (BIOCLIP_CONFIG, cfg_sha)):
+        for file, checksum in ((BIOCLIP_WEIGHTS, BIOCLIP_SHA),
+                               (BIOCLIP_CONFIG, BIOCLIP_CONFIG_SHA)):
             paths.append((hf_url(BIOCLIP_REPO, BIOCLIP_REVISION, file),
                           model_path / file, checksum))
     elif args.kind == "birdnet":

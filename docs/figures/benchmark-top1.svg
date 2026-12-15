@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="267" viewBox="0 0 760 267" role="img" aria-labelledby="title desc">
+  <title id="title">60 类物种级配对测试 Top-1 准确率</title>
+  <desc id="desc">相同的 360 个测试项上，A 仅照片 95.83%；B 仅录音 84.17%；C 拼接融合 98.89%；D 对齐加注意力融合 99.17%。横轴范围从 0 到 100。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif }
+    .label { fill: #23344e; font-size: 16px }
+    .tick { fill: #4b5d78; font-size: 13px }
+    .value { fill: #17243b; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums }
+    .panel { fill: #f7f9fc; stroke: #dee6f0 }
+    .grid { stroke: #d8e1ee }
+    @media (prefers-color-scheme: dark) {
+      .label, .value { fill: #edf3ff }
+      .tick { fill: #b9c9df }
+      .panel { fill: #0f1827; stroke: #33415a }
+      .grid { stroke: #37465e }
+    }
+  </style>
+  <rect class="panel" x="1" y="1" width="758" height="265" rx="16"/>
+  <path class="grid" fill="none" d="M 190 28 V 204 M 299 28 V 204 M 408 28 V 204 M 517 28 V 204 M 626 28 V 204"/>
+  <g class="tick" text-anchor="middle">
+    <text x="190" y="223">0</text>
+    <text x="299" y="223">25</text>
+    <text x="408" y="223">50</text>
+    <text x="517" y="223">75</text>
+    <text x="626" y="223">100</text>
+    <text x="408" y="247">Top-1 准确率 (%)</text>
+  </g>
+  <g class="label" text-anchor="start">
+    <text x="28" y="54">A · 仅照片</text>
+    <text x="28" y="97">B · 仅录音</text>
+    <text x="28" y="140">C · 拼接融合</text>
+    <text x="28" y="183">D · 对齐 + 注意力</text>
+  </g>
+  <g>
+    <rect x="190" y="35" width="417.82" height="25" rx="4" fill="#7288b0"/>
+    <rect x="190" y="78" width="366.98" height="25" rx="4" fill="#538c82"/>
+    <rect x="190" y="121" width="431.16" height="25" rx="4" fill="#827bbb"/>
+    <rect x="190" y="164" width="432.37" height="25" rx="4" fill="#497fda"/>
+  </g>
+  <g class="value">
+    <text x="618" y="54">95.83%</text>
+    <text x="567" y="97">84.17%</text>
+    <text x="632" y="140">98.89%</text>
+    <text x="633" y="183">99.17%</text>
+  </g>
+</svg>

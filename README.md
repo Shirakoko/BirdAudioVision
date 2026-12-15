@@ -1,28 +1,52 @@
 # BirdAudioVision
 
-用鸟类照片和鸟鸣音频做物种识别的研究项目。图像由 BioCLIP 2 ViT-L/14 编码，音频由 BirdNET 3.0 编码。不用 GPS、拍摄时间、季节或地理信息参与预测。
+**用照片、鸟鸣，或两者一起识别鸟类物种。**
 
-目前已跑通两路真实样本的 Embedding 提取和独立分类基线，并在物种级配对样本上验证了跨模态对齐。联合分类、融合方法对照及 SSW60 真实同片段评测仍在研究中。物种级配对不等于同一只鸟或同一次录制。
+在野外，照片和录音并不总是齐全：鸟可能被枝叶挡住，却留下清晰的叫声；也可能拍得很清楚，却没有鸣叫。BirdAudioVision 研究的是：**只有一种线索时能不能识别，两种线索都有时能不能相互补足？** 它用同一个模型输出候选学名，不依赖 GPS、拍摄时间、季节或地理分布。
 
-## 复现单模态基线
+| 手头有什么 | 模型怎么判断 |
+| --- | --- |
+| 只有照片 | 从外形、羽色、花纹等视觉特征判断 |
+| 只有鸟鸣 | 从频率、节奏、音色等声学特征判断 |
+| 照片和鸟鸣都有 | 联合判断，测试两路证据是否比单一路径更可靠 |
 
-使用 Python 3.12、uv 和 curl。以下是 CPU 版 PowerShell 命令；如果环境已安装匹配的 CUDA 版 PyTorch，可将图像提取的 `--device cpu` 改成 `--device cuda`。
+[实验报告](docs/results.md) · [复现步骤](docs/reproduce.md) · [数据与评测协议](docs/datasets.md)
+
+## 模型如何工作
+
+![识别流程：照片和鸟鸣分别由 BioCLIP 2 和 BirdNET 3.0 编码，投影与融合后输出候选学名。只有一路输入时仍可预测。](docs/figures/recognition-flow.svg)
+
+两路预训练编码器保持冻结，训练轻量投影和分类头。对比学习把同物种的图像和音频特征拉近；分类实验另行比较拼接、加权和交叉注意力，检验检索更准是否也能带来分类收益。
+
+## 实验回答了什么
+
+在 **60 个物种、360 对测试样本**上，A/B/C/D 使用相同测试项。下面的 C 和 D 分别是用验证集选出的融合模型。
+
+![物种级配对测试 Top-1：仅照片 95.83%，仅录音 84.17%，拼接融合 98.89%，对齐加交叉注意力 99.17%。](docs/figures/benchmark-top1.svg)
+
+联合模型达到 **99.17% Top‑1**，在这组测试上比仅照片高 **3.33 个百分点**，比仅录音高 **15.00 个百分点**。对比学习明显改善了跨模态物种检索：双向平均 Recall@1 从随机投影的 **1.25%** 到 **90.56%**。但固定融合结构比较，有无对比学习并没有观察到分类增益。
+
+### 一路线索变差时
+
+只在测试时退化一路原始媒体，再用同一个已训练模型比较保留还是丢弃这一路。
+
+| 测试条件 | 保留两路 | 只用受损一路 | 丢弃受损一路 |
+| --- | ---: | ---: | ---: |
+| 录音加入 0 dB SNR 白噪声 | **97.78%** | 81.67% | 95.28% |
+| 照片短边降至 32 像素再放大 | **93.89%** | 52.50% | 88.06% |
+
+**结果的边界：** 上述照片与录音只保证属于同一物种，不保证来自同一只鸟或同一次录制；不能据此断定真实视听视频也会得到相同提升。官方 SSW60 同片段评测尚未完成。当前模型是 60 类闭集分类器，不用于区分个体，也不能可靠地判定输入是否属于未见物种。
+
+**两路可能来自不同物种时，优先分开识别。** 换成其他物种的清晰录音后，联合识别按照片物种计分的平均 Top‑1 降到 **42.11%**。可选的一致性提示见[复现步骤](docs/reproduce.md)；它标记疑似冲突，不替你决定该相信哪一路。
+
+## 运行推理
+
+先按 [复现步骤](docs/reproduce.md) 准备环境、预训练编码器和本地融合检查点。下面以联合输入为例；省略 `--audio` 或 `--image` 就能分别只用照片或只用鸟鸣。
 
 ```powershell
-uv venv .venv --python 3.12
-uv pip install --python .venv/Scripts/python.exe --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchvision==0.23.0
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-$py = ".venv/Scripts/python.exe"
-& $py -m birdvision.fetch bioclip
-& $py -m birdvision.fetch birdnet
-& $py -m birdvision.fetch ssw60-first
-& $py -m birdvision.ssw_species .cache/ssw60 data/ssw60-pilot12 --first-shards
+$model = "runs/ssw60-standalone60/benchmark/D_cross_attention.pt"
 $env:BIRDNET_APP_DATA = (Join-Path (Get-Location) ".cache/birdnet")
-& $py -m birdvision.encode data/ssw60-pilot12 image runs/ssw60-pilot12/image.npz --bioclip .cache/models/bioclip-2 --device cpu
-& $py -m birdvision.encode data/ssw60-pilot12 audio runs/ssw60-pilot12/audio.npz --audio-backend pt
-& $py -m birdvision.baseline data/ssw60-pilot12 image runs/ssw60-pilot12/image.npz runs/ssw60-pilot12/A
-& $py -m birdvision.baseline data/ssw60-pilot12 audio runs/ssw60-pilot12/audio.npz runs/ssw60-pilot12/B
-& $py -m birdvision.align data/ssw60-pilot12 runs/ssw60-pilot12/image.npz runs/ssw60-pilot12/audio.npz runs/ssw60-pilot12/alignment --track species
+.venv/Scripts/python.exe -m birdvision.predict $model --image bird.jpg --audio call.wav --bioclip .cache/models/bioclip-2
 ```
 
-数据口径、分组切分和使用条件见 [数据与评测协议](docs/datasets.md)。仓库不分发数据集、模型权重或实验缓存。
+本仓库提供研究代码和复现流程，不分发数据集、模型权重或实验缓存。原始媒体的使用条件见 [数据与评测协议](docs/datasets.md)。

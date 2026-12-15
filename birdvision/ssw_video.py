@@ -10,11 +10,26 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .manifest import Media, Species, audit, rank, read_csv, sha_file, write_csv
+from .ssw_download import MD5
+
+
+def archive_proof(raw):
+    proof_path = raw / "archive.json"
+    if not proof_path.is_file():
+        return None
+    report = json.loads(proof_path.read_text(encoding="utf-8"))
+    actual = {key: sha_file(raw / key) for key in ("taxa.csv", "video_ml.csv")}
+    if (report["official_archive_md5"] != MD5 or report["videos"] != 5400
+            or report["taxa"] != 60 or report["annotation_sha256"] != actual
+            or len(report.get("video_sha256", {})) != 5400):
+        raise ValueError("Video input annotations do not match the extracted official release")
+    return report
 
 
 def split_assets(rows, group_map, seed, val_fraction):
     owners = {}
     train = defaultdict(set)
+    labels_by_group = defaultdict(set)
     for r in rows:
         asset, label, split = r["asset_id"], int(r["label"]), r["split"]
         if not re.fullmatch(r"[0-9]+", asset) or split not in ("train", "test"):
@@ -24,13 +39,22 @@ def split_assets(rows, group_map, seed, val_fraction):
             raise ValueError(f"Official train/test conflict in source group: {group}")
         if split == "train":
             train[label].add(group)
-    val_groups = set()
+            labels_by_group[group].add(label)
+    desired = {}
     for label, groups in train.items():
-        ordered = sorted(groups, key=lambda g: rank(seed, f"{label}:{g}"))
-        n = max(1, round(val_fraction * len(ordered)))
-        if n >= len(ordered):
+        desired[label] = max(1, round(val_fraction * len(groups)))
+        if desired[label] >= len(groups):
             raise ValueError(f"Need multiple train source groups for label {label}")
-        val_groups.update(ordered[:n])
+    val_groups = set()
+    assigned = Counter()
+    # Rank globally so multi-species photographers are not independently sampled
+    # for every label and accidentally moved almost entirely into validation.
+    for group in sorted(labels_by_group, key=lambda g: rank(seed, g)):
+        labels = labels_by_group[group]
+        if (any(assigned[label] < desired[label] for label in labels)
+                and all(assigned[label] < len(train[label]) - 1 for label in labels)):
+            val_groups.add(group)
+            assigned.update(labels)
     for label, groups in train.items():
         if not (groups - val_groups and groups & val_groups):
             raise ValueError(f"Group split starves label {label}; adjust seed/val fraction")
@@ -48,13 +72,16 @@ def ffmpeg_run(executable, args):
     return process.returncode, process.stdout, process.stderr.decode("utf-8", errors="replace")
 
 
-def convert_row(executable, raw, output, row, split, group, scientific_name):
+def convert_row(executable, raw, output, row, split, group, scientific_name, source_sha256=None):
+    import numpy as np
     import soundfile as sf
 
     asset = row["asset_id"]
     source_video = raw / "video_ml" / f"{asset}.mp4"
     if not source_video.is_file():
         raise FileNotFoundError(source_video)
+    if source_sha256 is not None and sha_file(source_video) != source_sha256:
+        raise ValueError(f"Media bytes changed after official extraction: {asset}")
     duration = float(row["duration_seconds"])
     target = min(max(float(row["target_second"]), 0.0), max(0.0, duration - 0.1))
     pic_code, jpg, pic_error = ffmpeg_run(executable, [
@@ -79,7 +106,7 @@ def convert_row(executable, raw, output, row, split, group, scientific_name):
         waveform, sr = sf.read(io.BytesIO(wav), dtype="float32")
         if sr != 32000 or waveform.ndim != 1:
             raise ValueError(f"Invalid decoded audio format: {asset}")
-        if not waveform.size:
+        if not waveform.size or not np.any(waveform):  # Digital silence carries no audio.
             waveform = None
     capture = f"ssw60:video:{asset}"
     pair_id = capture if waveform is not None else ""
@@ -119,6 +146,7 @@ def main():
     if (args.workers < 1 or not 0 < args.val_fraction < 1
             or args.max_per_class_split is not None and args.max_per_class_split < 1):
         parser.error("Invalid workers, validation fraction or per-class cap")
+    proof = archive_proof(args.raw)
     taxa = read_csv(args.raw / "taxa.csv")
     videos = read_csv(args.raw / "video_ml.csv")
     taxa.sort(key=lambda r: int(r["label"]))
@@ -126,6 +154,9 @@ def main():
     names = {int(r["label"]): r["scientific_name"] for r in taxa}
     if len(names) != len(taxa) or len({r["asset_id"] for r in videos}) != len(videos):
         raise ValueError("Duplicate taxonomy label or video asset")
+    source_hashes = proof["video_sha256"] if proof else {}
+    if proof and set(source_hashes) != {r["asset_id"] for r in videos}:
+        raise ValueError("Video inventory does not match the verified source annotations")
     groups = {r["asset_id"]: "macaulay:video:" + r["asset_id"] for r in videos}
     if args.capture_groups:
         group_rows = read_csv(args.capture_groups)
@@ -147,7 +178,8 @@ def main():
 
     def convert(r):
         return convert_row(executable, args.raw, args.output, r, splits[r["asset_id"]],
-                           groups[r["asset_id"]], names[int(r["label"])])
+                           groups[r["asset_id"]], names[int(r["label"])],
+                           source_sha256=source_hashes.get(r["asset_id"]))
 
     media = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
@@ -157,8 +189,12 @@ def main():
                 print(f"Videos processed: {i}/{len(videos)}", flush=True)
     report = audit(media, species, args.output)
     report.update({
-        "dataset": "SSW60 official video (real same-clip pairs)",
-        "official_test": args.max_per_class_split is None, "seed": args.seed,
+        "dataset": "SSW60 video (real same-clip pairs)",
+        "official_test": proof is not None and args.max_per_class_split is None,
+        "source_verification": ({k: v for k, v in proof.items() if k != "video_sha256"} |
+                                {"inventory_sha256": sha_file(args.raw / "archive.json")}
+                                if proof else None),
+        "seed": args.seed,
         "grouping": "capture-groups CSV" if args.capture_groups else
         "official videographer-disjoint train/test; asset-only validation proxy",
         "input_annotation_sha256": sha_file(args.raw / "video_ml.csv"),
