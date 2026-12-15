@@ -5,6 +5,7 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +15,7 @@ import numpy as np
 import torch
 
 from birdvision.align import infonce, retrieval
+from birdvision.baseline import main as baseline_main
 from birdvision.benchmark import group_clusters, paired_gain, score_all_test_videos
 from birdvision.conflict import cross_label_permutation
 from birdvision.encode import normalize_waveform
@@ -26,7 +28,7 @@ from birdvision.fusion import (
     mode_mask,
 )
 from birdvision.manifest import Media, Species, audit, sha_file, write_csv
-from birdvision.pairs import pair_indices
+from birdvision.pairs import load_pairs, pair_indices
 from birdvision.ssw_download import download, get_chunk
 from birdvision.ssw_extract import extract_video_track
 from birdvision.ssw_video import archive_proof, convert_row, split_assets
@@ -175,22 +177,35 @@ class DataPathTests(unittest.TestCase):
             root = Path(scratch)
             vocab = [Species(0, "Aix sponsa", "wooduc"),
                      Species(1, "Anas platyrhynchos", "mallar3")]
-            rows = [replace(media(m, asset, "test", v.scientific_name, asset),
-                            audio_quality="reliable")
-                    for asset, v in zip(("A", "B"), vocab, strict=True)
-                    for m in ("image", "audio")]
-            rows.append(replace(media("image", "C", "test"), audio_quality="missing"))
+            rows = []
+            for split in ("train", "val", "test"):
+                for taxon in vocab:
+                    asset = f"{split}-{taxon.class_id}"
+                    paired = split != "test" or taxon.class_id == 0
+                    for m in (("image", "audio") if paired else ("image",)):
+                        row = media(m, asset, split, taxon.scientific_name, asset if paired else "")
+                        rows.append(replace(row, audio_quality="reliable" if paired else "missing"))
             write_csv(root / "species.csv", vocab)
             write_csv(root / "media.csv", rows)
             (root / "dataset.json").write_text('{"official_test": false}', encoding="utf-8")
             for modality in ("image", "audio"):
                 relevant = [r for r in rows if r.modality == modality]
-                x = np.stack([np.eye(2, dtype=np.float32)[int(r.asset_id == "B")] for r in relevant])
+                x = np.stack([np.eye(2, dtype=np.float32)[int(r.asset_id[-1])] for r in relevant])
                 np.savez(root / f"{modality}.npz", embeddings=x,
                          sample_ids=[r.sample_id for r in relevant], metadata=json.dumps({
                              "modality": modality, "manifest_sha256": sha_file(root / "media.csv"),
                              "species_sha256": sha_file(root / "species.csv"),
                          }))
+            pairs = load_pairs(root, root / "image.npz", root / "audio.npz", "instance")
+            np.testing.assert_array_equal(pairs.y[pairs.split == "test"], [0])
+            argv = ["baseline", str(root), "audio", str(root / "audio.npz"), str(root / "B")]
+            with patch("sys.argv", argv), redirect_stdout(io.StringIO()):
+                baseline_main()
+            probe = json.loads((root / "B" / "metrics.json").read_text(encoding="utf-8"))
+            covered = probe["metrics"]["test"]
+            self.assertEqual((covered["n"], covered["supported_classes"]), (1, 1))
+            self.assertEqual(covered["per_class_recall"][vocab[1].scientific_name],
+                             {"recall": None, "support": 0})
             np.savez(root / "probe_A.npz", weights=np.eye(2), bias=np.zeros(2))
             cfg = {"image_dim": 2, "audio_dim": 2, "dim": 16, "classes": 2,
                    "architecture": "cross_attention"}
@@ -199,9 +214,11 @@ class DataPathTests(unittest.TestCase):
             record = score_all_test_videos(root, root / "image.npz", root / "audio.npz", root,
                                            {"D": "D"})
             self.assertFalse(record["whole_official_test"])
-            self.assertEqual(record["n_with_audio"], 2)
+            self.assertEqual(record["n_with_audio"], 1)
             self.assertEqual(record["n_image_fallback"], 1)
             self.assertEqual(record["reports"]["A"]["metrics"]["top1"], 1.0)
+            full = record["reports"]["D"]["metrics"]
+            self.assertEqual((full["n"], full["supported_classes"]), (2, 2))
             self.assertEqual(record["reports"]["D"]["by_audio_quality"]["missing"]["n"], 1)
 
     def test_video_decode_and_no_audio_fallback(self):

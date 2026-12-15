@@ -88,7 +88,13 @@ def main():
     y = np.array([class_ids[r.scientific_name] for r in rows])
     split = np.array([r.split for r in rows])
     train, val = split == "train", split == "val"
-    if set(y[split == "test"]) != set(range(len(species))):
+    test_classes = set(y[split == "test"])
+    # Same-clip audio covers only videos with usable sound; the full video
+    # denominator belongs to the separate image/fusion fallback evaluation.
+    allows_partial_test = args.modality == "audio" and all(r.pair_id for r in rows)
+    if not test_classes:
+        raise ValueError("Test split has no eligible inputs")
+    if not allows_partial_test and test_classes != set(range(len(species))):
         raise ValueError("Test split does not cover every class")
     probe, trials = fit_probe(x, y, train, val, species)
     result = {

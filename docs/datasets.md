@@ -32,6 +32,13 @@
 - 比较 A/B/C/D 时，**同一轨、同一批测试项**分别喂入图像、音频、两者。项目应同时报告真实同片段轨和物种级轨；后者不代表真实应用融合收益。音频质量分层另外报告，保留缺失与不可靠的区别。
 - 预训练集可能包含 iNat 或 XC 生态中的相同媒体。按项目来源键和哈希审计可控制本项目的 train/val/test 泄漏，无法证明预训练从未见过测试项；禁止称为严格的预训练域外评测。
 
+## 官方视频轨的评测口径
+
+- 按 [SSW60 官方规则](https://github.com/visipedia/ssw60#evaluation-procedure)，主指标是 `video_ml.csv` 中每一条 `test` 视频的 Top‑1，逐片段等权。图像基线和联合模型使用这一完整分母；联合模型遇到缺失或数字静音的音轨时仅用画面。A/B/C/D 的直接对照另列，四组使用完全相同的有声画配对子集。
+- 图像取发布方标注的 `target_second` 对应单帧，音频取同一片段的音轨；`target_second` 是片段内取帧偏移，不是拍摄时间，也不作为分类特征。这是固定单帧识别实验，不评价模型能否从未定位的长视频里自动找到目标鸟。`reliable_audio` 只用于分层报告，不用来筛除官方测试视频或重排预测。
+
+数据集引用：Van Horn, G., Qian, R., Wilber, K., Adam, H., Mac Aodha, O., & Belongie, S. (2022). [Exploring Fine-grained Audiovisual Categorization with the SSW60 Dataset](https://arxiv.org/abs/2207.10664). ECCV 2022.
+
 ## 第一阶段验证口径
 
 两路冻结：BioCLIP 2 ViT-L/14 使用官方 224px 预处理并提取 768 维；BirdNET 3.0 使用官方 3.0.1 权重（已验证 PyTorch 后端；代码也支持 ONNX），读入 mono/32 kHz 的 3 秒窗口，做录音级池化得到 1280 维。解码转换使用浮点幅值尺度；当前基线不做额外增益或响度归一化，以便明确复现并保留原始信噪比。两个独立线性探针只训练 train，在 val 选择正则强度，再一次报告 test 的 Top-1、Top-5、Macro F1 和每种召回率。先验证真实媒体的两路基线，再加入对齐和融合。

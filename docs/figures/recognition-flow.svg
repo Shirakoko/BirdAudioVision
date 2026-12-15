@@ -3,8 +3,8 @@
   <desc id="desc">鸟类照片由 BioCLIP 2 编码，鸟鸣录音由 BirdNET 3.0 编码。两路向量投影与融合，任一路缺失时可回退，最终输出候选学名和闭集分类置信度。</desc>
   <style>
     text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; text-anchor: middle }
-    .label { fill: #17243b; font-size: 21px; font-weight: 650 }
-    .detail { fill: #43536c; font-size: 15px }
+    .label { fill: #17243b; font-size: 28px; font-weight: 650 }
+    .detail { fill: #43536c; font-size: 25px }
     .panel { fill: #f7f9fc; stroke: #dee6f0 }
     .visual { fill: #eaf1fc; stroke: #b0c6ed }
     .audio { fill: #e8f5f2; stroke: #a1d4ca }
@@ -33,31 +33,31 @@
   </defs>
   <rect class="panel" x="1" y="1" width="758" height="416" rx="18"/>
   <g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 220 94 V 116" stroke="#6084c4" marker-end="url(#blue)"/>
-    <path d="M 540 94 V 116" stroke="#4a9b8c" marker-end="url(#teal)"/>
-    <path d="M 220 193 V 210 Q 220 224 234 224 H 316 Q 330 224 330 242" stroke="#6084c4" marker-end="url(#blue)"/>
-    <path d="M 540 193 V 210 Q 540 224 526 224 H 444 Q 430 224 430 242" stroke="#4a9b8c" marker-end="url(#teal)"/>
-    <path d="M 380 307 V 335" stroke="#8d7bb7" marker-end="url(#purple)"/>
+    <path d="M 220 100 V 116" stroke="#6084c4" marker-end="url(#blue)"/>
+    <path d="M 540 100 V 116" stroke="#4a9b8c" marker-end="url(#teal)"/>
+    <path d="M 220 198 V 210 Q 220 224 234 224 H 316 Q 330 224 330 242" stroke="#6084c4" marker-end="url(#blue)"/>
+    <path d="M 540 198 V 210 Q 540 224 526 224 H 444 Q 430 224 430 242" stroke="#4a9b8c" marker-end="url(#teal)"/>
+    <path d="M 380 315 V 335" stroke="#8d7bb7" marker-end="url(#purple)"/>
   </g>
-  <rect class="visual" x="94" y="30" width="252" height="64" rx="11"/>
-  <rect class="audio" x="414" y="30" width="252" height="64" rx="11"/>
-  <rect class="visual" x="94" y="121" width="252" height="72" rx="11"/>
-  <rect class="audio" x="414" y="121" width="252" height="72" rx="11"/>
-  <rect class="shared" x="229" y="246" width="302" height="61" rx="11"/>
+  <rect class="visual" x="94" y="24" width="252" height="76" rx="11"/>
+  <rect class="audio" x="414" y="24" width="252" height="76" rx="11"/>
+  <rect class="visual" x="94" y="121" width="252" height="77" rx="11"/>
+  <rect class="audio" x="414" y="121" width="252" height="77" rx="11"/>
+  <rect class="shared" x="229" y="246" width="302" height="69" rx="11"/>
   <rect class="result" x="229" y="340" width="302" height="51" rx="11"/>
   <g class="label">
-    <text x="220" y="57">鸟类照片</text>
-    <text x="540" y="57">鸟鸣录音</text>
-    <text x="220" y="150">BioCLIP 2</text>
-    <text x="540" y="150">BirdNET 3.0</text>
-    <text x="380" y="272">特征投影与融合</text>
-    <text x="380" y="373">候选学名与置信度</text>
+    <text x="220" y="55">鸟类照片</text>
+    <text x="540" y="55">鸟鸣录音</text>
+    <text x="220" y="153">BioCLIP 2</text>
+    <text x="540" y="153">BirdNET 3.0</text>
+    <text x="380" y="275">特征投影与融合</text>
+    <text x="380" y="375">候选学名与置信度</text>
   </g>
   <g class="detail">
-    <text x="220" y="79">外形 · 羽色 · 花纹</text>
-    <text x="540" y="79">频率 · 节奏 · 音色</text>
-    <text x="220" y="174">768 维视觉向量</text>
-    <text x="540" y="174">1280 维声学向量</text>
-    <text x="380" y="294">只给一路也能预测</text>
+    <text x="220" y="86">外形 · 羽色 · 花纹</text>
+    <text x="540" y="86">频率 · 节奏 · 音色</text>
+    <text x="220" y="183">768 维视觉向量</text>
+    <text x="540" y="183">1280 维声学向量</text>
+    <text x="380" y="305">只给一路也能预测</text>
   </g>
 </svg>

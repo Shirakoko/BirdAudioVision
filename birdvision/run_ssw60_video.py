@@ -13,7 +13,6 @@ from .manifest import SPLITS, audit, read_media, read_species, sha_file
 from .ssw_video import archive_proof
 from .verify_run import verify_official_split
 
-
 PHASES = ("prepare", "encode", "baselines", "align", "benchmark", "verify")
 
 
@@ -104,8 +103,11 @@ def main():
     print(json.dumps({s: {k: r[k] for k in ("videos", "paired", "image_only",
                                            "missing_paired_classes")}
                       for s, r in coverage.items()}, indent=2), flush=True)
-    if stages != ("prepare",) and any(r["missing_paired_classes"] for r in coverage.values()):
-        raise ValueError("Incomplete paired class coverage; inspect coverage.json before training")
+    if stages != ("prepare",):
+        if any(coverage[s]["missing_paired_classes"] for s in ("train", "val")):
+            raise ValueError("Incomplete paired train/val class coverage; inspect coverage.json")
+        if not coverage["test"]["paired"]:
+            raise ValueError("No paired test videos; inspect coverage.json before benchmarking")
     image, audio = run / "image.npz", run / "audio.npz"
     alignment, benchmark = run / "alignment", run / "benchmark"
     if "encode" in stages:

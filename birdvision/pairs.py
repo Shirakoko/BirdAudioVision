@@ -68,6 +68,12 @@ def load_pairs(dataset, image_file, audio_file, kind, seed=42):
         np.array([ar[k].audio_quality for k in a]), species, {"image": im, "audio": am}, kind,
     )
     for split in SPLITS:
-        if set(x.y[x.split == split]) != set(class_ids.values()):
+        covered = set(x.y[x.split == split])
+        if kind == "instance" and split == "test":
+            # A whole species can lack usable test audio. Its image-only clips
+            # remain in the official all-video report, outside the paired subset.
+            if not covered:
+                raise ValueError("No paired test videos for the instance track")
+        elif covered != set(class_ids.values()):
             raise ValueError(f"Pair track {kind} lacks complete taxonomy coverage in {split}")
     return x

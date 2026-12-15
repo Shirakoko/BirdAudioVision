@@ -81,7 +81,7 @@ $run = "runs/ssw60-video"
 & $py -m birdvision.run_ssw60_video .cache/ssw60-official data/ssw60-video runs/ssw60-video --research-terms-reviewed
 ```
 
-首次准备要求输出目录为空。可用 `--through-stage prepare` 先看覆盖；准备完成后用 `--from-stage encode` 继续，或从已满足先决条件的 `baselines`、`align`、`benchmark`、`verify` 阶段恢复。未核验的发行包不会启动实验；如果配对类别覆盖不足，先报告具体类别，不静默缩小官方评测范围。
+首次准备要求输出目录为空。可用 `--through-stage prepare` 先看覆盖；准备完成后用 `--from-stage encode` 继续，或从已满足先决条件的 `baselines`、`align`、`benchmark`、`verify` 阶段恢复。未核验的发行包不会启动实验。配对训练集和验证集必须覆盖全部类别；如果某物种只有无可用音轨的测试视频，`coverage.json` 会把它列为配对子集缺类，配对指标记录该类样本量为 0、召回率为空。该物种的视频仍全部计入官方全量结果，模型仅用画面预测。
 
 ## 5. 核查补充数据集
 
