@@ -11,7 +11,14 @@ from scipy.special import softmax
 
 from .align import Projection, retrieval, score_retrieval, tensors
 from .baseline import metrics
-from .benchmark import eval_quality, group_clusters, paired_gain, score_all_test_videos
+from .benchmark import (
+    eval_quality,
+    group_clusters,
+    paired_gain,
+    score_all_test_videos,
+    video_probe_inputs,
+    video_training_summary,
+)
 from .encode import (
     BIOCLIP_REPO,
     BIOCLIP_REVISION,
@@ -21,9 +28,9 @@ from .encode import (
     AudioEncoder,
     ImageEncoder,
 )
-from .fusion import ARCHITECTURES, MODES, calibration, fit_temperature, scores_for_modes
-from .manifest import SPLITS, audit, read_csv, read_media, sha_file
-from .pairs import load_pairs
+from .fusion import ARCHITECTURES, MODES, calibration, fit_temperature, scores_for_modes, validation_scores
+from .manifest import SPLITS, Species, audit, read_csv, read_media, read_species, sha_file
+from .pairs import load_pairs, load_video_samples
 from .predict import load_fusion
 from .ssw_video import archive_proof
 
@@ -54,15 +61,35 @@ def verify_official_split(dataset, raw):
     proof = archive_proof(raw)
     if proof is None:
         raise ValueError("Official video verification requires the verified archive inventory")
-    published = {r["asset_id"]: r["split"] for r in read_csv(raw / "video_ml.csv")}
-    images = [r for r in read_media(dataset / "media.csv") if r.modality == "image"]
+    video_rows = read_csv(raw / "video_ml.csv")
+    published = {r["asset_id"]: r["split"] for r in video_rows}
+    media = read_media(dataset / "media.csv")
+    images = [r for r in media if r.modality == "image"]
     provenance = read_json(dataset / "dataset.json")
-    actual = {r.asset_id: "test" if r.split == "test" else "train" for r in images}
-    if (len(published) != 5400 or len(images) != 5400 or actual != published
+
+    def original_split(split):
+        return "train" if split == "val" else split
+
+    actual = {r.asset_id: original_split(r.split) for r in images}
+    if (len(video_rows) != proof["videos"] or len(published) != proof["videos"]
+            or len(images) != proof["videos"] or actual != published
             or provenance.get("official_test") is not True
             or provenance["source_verification"]["inventory_sha256"]
             != sha_file(raw / "archive.json")):
         raise ValueError("Video benchmark does not cover the original official split")
+
+    taxa = sorted(read_csv(raw / "taxa.csv"), key=lambda r: int(r["label"]))
+    by_label = {int(r["label"]): r["scientific_name"] for r in taxa}
+    expected_species = [Species(i, r["scientific_name"], r["species_code"])
+                        for i, r in enumerate(taxa)]
+    if (len(taxa) != proof["taxa"] or len(by_label) != len(taxa)
+            or read_species(dataset / "species.csv") != expected_species):
+        raise ValueError("Video vocabulary does not match the official taxonomy")
+    labels = {r["asset_id"]: by_label[int(r["label"])] for r in video_rows}
+    for row in media:
+        if (row.source != "ssw60/video_ml" or labels.get(row.asset_id) != row.scientific_name
+                or published.get(row.asset_id) != original_split(row.split)):
+            raise ValueError(f"Video manifest differs from the official annotation: {row.sample_id}")
     return sum(split == "test" for split in published.values())
 
 
@@ -102,6 +129,15 @@ def replay(dataset, image, audio, alignment_dir, benchmark_dir, track, raw=None,
     test, val = ix["test"], ix["val"]
     clusters = group_clusters([pair.groups[i] for i in test])
     genuine = track == "instance"
+    video = load_video_samples(dataset, image, audio) if genuine else None
+    if video is not None:
+        same(video_training_summary(video, pair.species), report["video_training_coverage"],
+             "video classification training coverage and audio omissions")
+        vx, va, vy = tensors(video)
+        dev_val = video.split == "val"
+        validation = (vx[dev_val], va[dev_val], vy[dev_val], torch.from_numpy(video.available[dev_val]))
+    else:
+        validation = (x[val], a[val], y[val], None)
 
     best = max(aligned["trials"], key=lambda trial: score_retrieval(trial["val_retrieval"]))
     same(best, aligned["best"], "alignment selected on validation")
@@ -130,17 +166,31 @@ def replay(dataset, image, audio, alignment_dir, benchmark_dir, track, raw=None,
     for probe, features in (("A", pair.image), ("B", pair.audio)):
         with np.load(benchmark_dir / f"probe_{probe}.npz", allow_pickle=False) as stored:
             same(stored["names"].tolist(), names, f"{probe} classes")
-            logits = features @ stored["weights"].T + stored["bias"]
+            weights, bias = stored["weights"], stored["bias"]
+            eligible = np.arange(len(names))
+            if video is not None:
+                dev_x, dev_y, dev_train, dev_val = video_probe_inputs(video, probe)
+                eligible = np.unique(dev_y[dev_train])
+                same(eligible.tolist(), stored["trained_class_ids"].tolist(), f"{probe} trained classes")
+                same([s.scientific_name for s in pair.species if s.class_id not in eligible],
+                     models[probe]["missing_train_classes"], f"{probe} missing training classes")
+                val_logits = dev_x[dev_val] @ weights.T + bias
+                val_y = dev_y[dev_val]
+        logits = features @ weights.T + bias
         trial = max(models[probe]["val_trials"], key=lambda t: (t["val_macro_f1"], -t["C"]))
         same(trial["C"], models[probe]["C"], f"{probe} selected on validation")
-        scored_val = metrics(pair.y[val], logits[val], pair.species)
+        if video is None:
+            val_logits, val_y = logits[val], pair.y[val]
+        scored_val = metrics(val_y, val_logits, pair.species, eligible)
         for metric in ("top1", "macro_f1"):
             same(scored_val[metric], trial[f"val_{metric}"], f"{probe} chosen trial/{metric}")
         for split, ids in ix.items():
-            same(metrics(pair.y[ids], logits[ids], pair.species),
+            same(metrics(pair.y[ids], logits[ids], pair.species, eligible),
                  models[probe]["metrics"][split], f"{probe}/{split}")
-        predictions[probe] = softmax(logits[test], axis=1)
-        same(eval_quality(pair.y[test], predictions[probe], pair.quality[test], pair.species),
+        probabilities = np.zeros_like(logits[test])
+        probabilities[:, eligible] = softmax(logits[np.ix_(test, eligible)], axis=1)
+        predictions[probe] = probabilities
+        same(eval_quality(pair.y[test], probabilities, pair.quality[test], pair.species, eligible),
              models[probe]["test_audio_quality"], f"{probe}/by audio quality")
 
     for key, recorded in models.items():
@@ -164,12 +214,14 @@ def replay(dataset, image, audio, alignment_dir, benchmark_dir, track, raw=None,
                 "architecture"
             ], f"{key} matched selected architecture")
         scores = {s: scores_for_modes(model, x[ids], a[ids]) for s, ids in ix.items()}
-        val_metrics = {m: metrics(pair.y[val], scores["val"][m], pair.species) for m in MODES}
+        validation_by_mode = validation_scores(model, *validation)
+        val_metrics = {m: metrics(val_y, val_logits, pair.species)
+                       for m, (val_logits, val_y) in validation_by_mode.items()}
         score = (2 * val_metrics["both"]["macro_f1"] + val_metrics["image_only"]["macro_f1"]
                  + val_metrics["audio_only"]["macro_f1"]) / 4
         same(score, recorded["selection"]["score"], f"{key} validation selection score")
         same(val_metrics, recorded["selection"]["metrics"], f"{key} validation selection metrics")
-        temperatures = {m: fit_temperature(scores["val"][m], pair.y[val]) for m in MODES}
+        temperatures = {m: fit_temperature(*validation_by_mode[m]) for m in MODES}
         same(temperatures, stored["temperature"], f"{key} validation-only calibration")
         same(temperatures, recorded["temperature"], f"{key} report temperature")
         for split, ids in ix.items():

@@ -7,6 +7,7 @@ import re
 import subprocess
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 from .manifest import Media, Species, audit, rank, read_csv, sha_file, write_csv
@@ -62,6 +63,41 @@ def split_assets(rows, group_map, seed, val_fraction):
         r["asset_id"]: ("val" if group_map[r["asset_id"]] in val_groups else r["split"])
         for r in rows
     }
+
+
+def merge_duplicate_capture_groups(rows, groups):
+    """Connect captures that share exact decoded video-frame or audio bytes."""
+    parent = {group: group for group in groups.values()}
+
+    def root(group):
+        while parent[group] != group:
+            parent[group] = parent[parent[group]]
+            group = parent[group]
+        return group
+
+    first_by_content = {}
+    merges = Counter()
+    for row in rows:
+        first = first_by_content.setdefault((row.modality, row.sha256), row)
+        if first.scientific_name != row.scientific_name:
+            raise ValueError(f"Exact duplicate crosses official labels: {row.sample_id}")
+        a, b = root(groups[first.asset_id]), root(groups[row.asset_id])
+        if a != b:
+            keep, join = sorted((a, b))
+            parent[join] = keep
+            merges[row.modality] += 1
+    return {asset: root(group) for asset, group in groups.items()}, dict(merges)
+
+
+def cap_assets(videos, splits, seed, limit):
+    used = Counter()
+    chosen = []
+    for row in sorted(videos, key=lambda r: rank(seed, r["asset_id"])):
+        key = (row["label"], splits[row["asset_id"]])
+        if used[key] < limit:
+            chosen.append(row)
+            used[key] += 1
+    return chosen
 
 
 def ffmpeg_run(executable, args):
@@ -165,15 +201,9 @@ def main():
                 or set(groups) != {r["asset_id"] for r in videos}):
             raise ValueError("Capture groups must map every official video exactly once")
     splits = split_assets(videos, groups, args.seed, args.val_fraction)
+    source_rows = videos
     if args.max_per_class_split:
-        used = Counter()
-        chosen = []
-        for r in sorted(videos, key=lambda r: rank(args.seed, r["asset_id"])):
-            key = (r["label"], splits[r["asset_id"]])
-            if used[key] < args.max_per_class_split:
-                chosen.append(r)
-                used[key] += 1
-        videos = chosen
+        videos = cap_assets(videos, splits, args.seed, args.max_per_class_split)
     executable = imageio_ffmpeg.get_ffmpeg_exe()
 
     def convert(r):
@@ -187,6 +217,17 @@ def main():
             media.extend(rows)
             if i % 100 == 0:
                 print(f"Videos processed: {i}/{len(videos)}", flush=True)
+    grouped, exact_merges = merge_duplicate_capture_groups(media, groups)
+    if exact_merges:
+        # Redraw validation only. A group that spans the publisher's train/test
+        # boundary still fails in split_assets rather than changing either side.
+        splits = split_assets(source_rows, grouped, args.seed, args.val_fraction)
+        if args.max_per_class_split:
+            videos = cap_assets(videos, splits, args.seed, args.max_per_class_split)
+            chosen = {r["asset_id"] for r in videos}
+            media = [r for r in media if r.asset_id in chosen]
+        media = [replace(r, group_id=grouped[r.asset_id], split=splits[r.asset_id]) for r in media]
+        print(f"Exact-content capture group merges: {exact_merges}", flush=True)
     report = audit(media, species, args.output)
     report.update({
         "dataset": "SSW60 video (real same-clip pairs)",
@@ -195,8 +236,10 @@ def main():
                                 {"inventory_sha256": sha_file(args.raw / "archive.json")}
                                 if proof else None),
         "seed": args.seed,
-        "grouping": "capture-groups CSV" if args.capture_groups else
-        "official videographer-disjoint train/test; asset-only validation proxy",
+        "grouping": ("capture-groups CSV plus exact decoded media" if args.capture_groups else
+                     "official videographer-disjoint train/test; asset and exact decoded media "
+                     "validation proxy"),
+        "exact_content_group_merges": exact_merges,
         "input_annotation_sha256": sha_file(args.raw / "video_ml.csv"),
         "audio_quality": dict(Counter(r.audio_quality for r in media if r.modality == "image")),
     })

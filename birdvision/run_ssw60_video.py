@@ -68,6 +68,8 @@ def main():
     parser.add_argument("--bioclip", type=Path, default=Path(".cache/models/bioclip-2"))
     parser.add_argument("--birdnet-cache", type=Path, default=Path(".cache/birdnet"))
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--image-batch-size", type=int, default=16,
+                        help="Images per BioCLIP forward pass; reduce if GPU memory is limited")
     parser.add_argument("--video-workers", type=int, default=6)
     parser.add_argument("--audio-workers", type=int, default=5)
     parser.add_argument("--capture-groups", type=Path)
@@ -76,8 +78,8 @@ def main():
         stages = phases_from(args.from_stage, args.through_stage)
     except ValueError as error:
         parser.error(str(error))
-    if min(args.video_workers, args.audio_workers) < 1:
-        parser.error("Worker counts must be positive")
+    if min(args.video_workers, args.audio_workers, args.image_batch_size) < 1:
+        parser.error("Worker counts and image batch size must be positive")
     raw, dataset, run = (p.resolve() for p in (args.raw, args.dataset, args.run))
     if any(a.is_relative_to(b) or b.is_relative_to(a)
            for a, b in ((raw, dataset), (raw, run), (dataset, run))):
@@ -104,8 +106,9 @@ def main():
                                            "missing_paired_classes")}
                       for s, r in coverage.items()}, indent=2), flush=True)
     if stages != ("prepare",):
-        if any(coverage[s]["missing_paired_classes"] for s in ("train", "val")):
-            raise ValueError("Incomplete paired train/val class coverage; inspect coverage.json")
+        if any(sum(n > 0 for n in coverage[s]["pairs_per_class"].values()) < 2
+               for s in ("train", "val")):
+            raise ValueError("Need paired examples of two species in train/val; inspect coverage.json")
         if not coverage["test"]["paired"]:
             raise ValueError("No paired test videos; inspect coverage.json before benchmarking")
     image, audio = run / "image.npz", run / "audio.npz"
@@ -114,7 +117,7 @@ def main():
         with ThreadPoolExecutor(max_workers=2) as pool:
             jobs = [
                 pool.submit(call, "encode", dataset, "image", image, "--bioclip", args.bioclip,
-                            "--device", args.device, "--chunk", 16, env=env),
+                            "--device", args.device, "--chunk", args.image_batch_size, env=env),
                 pool.submit(call, "encode", dataset, "audio", audio, "--audio-backend", "pt",
                             "--workers", args.audio_workers, "--audio-batch-size", 4,
                             "--chunk", 5400, env=env),

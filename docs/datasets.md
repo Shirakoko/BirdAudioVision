@@ -8,7 +8,7 @@
 | [Bird-MML v1.0](https://zenodo.org/records/18920487) / [论文预印本](https://arxiv.org/abs/2511.21331) | 150 种、149,681 条图像/音频/文本三元组。照片与 10 秒录音按物种人工对齐，可能复用音频。实际 CSV 包含 `scientific_name`、`taxon_id`（iNat）、`photo_file`、`audio_id`（XC）、`inat_observer_login`、`license_image`、`license_audio_xc`。文本由图像描述、声学元数据和物种摘要合成。 | 候选物种级预训练集，不用于声画同步评估。本项目不用文本，避免物种摘要泄露答案。须对重复录音、重复照片及与其他 iNat/XC 数据源的重叠查重；缺少来源键的行不得混进正式 benchmark。 |
 | [SSW60](https://github.com/visipedia/ssw60) / [ECCV 论文](https://arxiv.org/abs/2207.10664) | 60 种；`video_ml` 5,400 段、`audio_ml` 独立录音 3,861 个、`images_nabirds` 和 `images_inat` 是独立照片；`taxa.csv` 给出 `species_code`、`scientific_name`、`inat_taxon_id` 等。视频可能无音轨，或音轨并非目标物种；`reliable_audio` 由算法生成，并非声源真值。 | 官方视频集作为真实同片段评测轨，官方 test 无条件保留。独立录音/照片只通过物种连接，作为第一阶段基线和独立的物种级评测轨，不与视频成绩混报。 |
 
-发布条件：SSW60 仅限研究，禁止转载原始媒体；遵守官方压缩包内的 Terms of Use，不将媒体放进版本库。MultimodalBirds 发布页标注 CC BY 4.0，仍应保留原始来源及署名信息、核对媒体权利。Bird-MML 的 Zenodo 记录显示 CC BY 4.0，但正文同时注明仅非商业研究，且每份媒体保留原许可；按更严格的研究用途限制处理，不据此对外分发现有或衍生数据。此次只研究三个数据集，没有将两个 Zenodo 数据集的媒体并入 SSW60 实验。
+发布条件：SSW60 仅限非商业研究。本项目依照官方归档内的使用条款做本地实验，不分发原始媒体、衍生数据或权重，也不用于产品。对外发表研究成果前须核对条款的致谢和提交副本要求。MultimodalBirds 发布页标注 CC BY 4.0，仍应保留原始来源及署名信息、核对媒体权利。Bird-MML 的 Zenodo 记录显示 CC BY 4.0，但正文同时注明仅非商业研究，且每份媒体保留原许可；按更严格的研究用途限制处理，不据此对外分发现有或衍生数据。此次只研究三个数据集，没有将两个 Zenodo 数据集的媒体并入 SSW60 实验。
 
 ## 发布版元数据实测
 
@@ -34,10 +34,14 @@
 
 ## 官方视频轨的评测口径
 
+- 校验并解包的 v1.0 官方发行版共 5,400 段视频；原始切分为 3,462 段 `train` 和 1,938 段 `test`，两边均覆盖 60 个物种。验证集仅从官方 `train` 划出，测试分母保持 1,938 段。完整解码后，测试集有 1,847 段具有可用音轨、91 段需要回退到画面，配对子集仍覆盖 60 类。
+- 逐条核对官方 `taxa.csv` 和独立图像／录音实验的 `species.csv`：两轨的 60 个类别编号、学名和物种代码完全一致。类别相同不等于测试媒体或配对语义相同，成绩仍分开报告。
 - 按 [SSW60 官方规则](https://github.com/visipedia/ssw60#evaluation-procedure)，主指标是 `video_ml.csv` 中每一条 `test` 视频的 Top‑1，逐片段等权。图像基线和联合模型使用这一完整分母；联合模型遇到缺失或数字静音的音轨时仅用画面。A/B/C/D 的直接对照另列，四组使用完全相同的有声画配对子集。
 - 图像取发布方标注的 `target_second` 对应单帧，音频取同一片段的音轨；`target_second` 是片段内取帧偏移，不是拍摄时间，也不作为分类特征。这是固定单帧识别实验，不评价模型能否从未定位的长视频里自动找到目标鸟。`reliable_audio` 只用于分层报告，不用来筛除官方测试视频或重排预测。
 
 数据集引用：Van Horn, G., Qian, R., Wilber, K., Adam, H., Mac Aodha, O., & Belongie, S. (2022). [Exploring Fine-grained Audiovisual Categorization with the SSW60 Dataset](https://arxiv.org/abs/2207.10664). ECCV 2022.
+
+Data provided by the Cornell Lab of Ornithology, with thanks to contributors of the Macaulay Library.
 
 ## 第一阶段验证口径
 

@@ -86,6 +86,32 @@ def scores_for_modes(model, image, audio):
                 for mode in MODES}
 
 
+def validation_scores(model, image, audio, y, available=None):
+    """Use all eligible validation rows for each input mode."""
+    if available is None:
+        return {mode: (logits, y.cpu().numpy())
+                for mode, logits in scores_for_modes(model, image, audio).items()}
+    model.eval()
+    scores = {}
+    with torch.inference_mode():
+        for mode in MODES:
+            requested = mode_mask(len(image), mode, image.device)
+            eligible = (~requested | available).all(dim=1)
+            if not eligible.any():
+                raise ValueError(f"No eligible validation samples for {mode}")
+            logits = model(image[eligible], audio[eligible], requested[eligible]).cpu().numpy()
+            scores[mode] = (logits, y[eligible].cpu().numpy())
+    return scores
+
+
+def usable_dropout_mask(requested, available):
+    if available is None:
+        return requested
+    selected = requested & available
+    # Never manufacture an input or erase the only observed modality.
+    return torch.where(selected.any(dim=1, keepdim=True), selected, available)
+
+
 def modality_divergence(scores, temperatures):
     """Jensen-Shannon divergence between separately calibrated single-input predictions."""
     image = softmax(scores["image_only"] / temperatures["image_only"], axis=1)
@@ -122,7 +148,7 @@ def fit_temperature(logits, y):
 
 
 def train_fusion(image, audio, y, train, val, species, architecture, dim,
-                 projection_weights, seed, epochs, batch_size, modality_dropout):
+                 projection_weights, seed, epochs, batch_size, modality_dropout, *, available=None):
     if epochs < 1 or batch_size < 1 or not 0 <= modality_dropout < 1:
         raise ValueError("Invalid epochs, batch size, or modality dropout")
     torch.manual_seed(seed)
@@ -132,22 +158,23 @@ def train_fusion(image, audio, y, train, val, species, architecture, dim,
     if projection_weights is not None:
         model.projection.load_state_dict(projection_weights, strict=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.02)
-    target = y.numpy()
+    val_available = available[val] if available is not None else None
     best = (-1.0, -1.0)
     for epoch in range(1, epochs + 1):
         model.train()
         ids = shuffle_rng.permutation(train)
         for start in range(0, len(ids), batch_size):
             batch = ids[start:start + batch_size]
-            logits = model(image[batch], audio[batch],
-                           dropout_mask(len(batch), modality_dropout, dropout_rng))
+            requested = dropout_mask(len(batch), modality_dropout, dropout_rng)
+            mask = usable_dropout_mask(requested, available[batch] if available is not None else None)
+            logits = model(image[batch], audio[batch], mask)
             loss = F.cross_entropy(logits, y[batch])
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-        scores = scores_for_modes(model, image[val], audio[val])
-        val_metrics = {mode: metrics(target[val], logits, species)
-                       for mode, logits in scores.items()}
+        scores = validation_scores(model, image[val], audio[val], y[val], val_available)
+        val_metrics = {mode: metrics(target, logits, species)
+                       for mode, (logits, target) in scores.items()}
         f1 = {mode: m["macro_f1"] for mode, m in val_metrics.items()}
         score = (2 * f1["both"] + f1["image_only"] + f1["audio_only"]) / 4
         key = (score, f1["both"])

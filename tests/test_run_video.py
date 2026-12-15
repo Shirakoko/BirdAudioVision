@@ -53,6 +53,24 @@ class VideoWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not follow"):
             phases_from("align", "baselines")
 
+    def test_image_batch_override_applies_only_to_bioclip(self):
+        with TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            argv = ["test", *[str(root / name) for name in ("raw", "data", "run")],
+                    "--research-terms-reviewed", "--from-stage", "encode",
+                    "--through-stage", "encode", "--image-batch-size", "4"]
+            coverage = {s: {"videos": 2, "paired": 2, "image_only": 0,
+                            "missing_paired_classes": [],
+                            "pairs_per_class": {"one": 1, "two": 1}} for s in SPLITS}
+            with (patch("sys.argv", argv), redirect_stdout(io.StringIO()),
+                  patch("birdvision.run_ssw60_video.archive_proof", return_value={}),
+                  patch("birdvision.run_ssw60_video.verify_official_split", return_value=1),
+                  patch("birdvision.run_ssw60_video.pair_coverage", return_value=coverage),
+                  patch("birdvision.run_ssw60_video.call") as launch):
+                main()
+                chunks = {c.args[2]: c.args[-2:] for c in launch.call_args_list}
+                self.assertEqual(chunks, {"image": ("--chunk", 4), "audio": ("--chunk", 5400)})
+
     def test_missing_release_proof_prevents_all_writes_and_training(self):
         with TemporaryDirectory() as temp_folder:
             folder = Path(temp_folder)

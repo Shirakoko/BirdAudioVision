@@ -35,13 +35,17 @@ def read_features(dataset: Path, file: Path, modality: str):
     return normalize(embeddings), rows, species, metadata
 
 
-def metrics(y: np.ndarray, scores: np.ndarray, species) -> dict:
+def metrics(y: np.ndarray, scores: np.ndarray, species, eligible=None) -> dict:
     if not len(y) or scores.shape != (len(y), len(species)) or not np.isfinite(scores).all():
         raise ValueError("Empty test set or invalid classification scores")
     labels = np.arange(len(species))
-    top = np.argsort(-scores, axis=1, kind="stable")
+    candidates = labels if eligible is None else np.asarray(eligible, dtype=int)
+    if (not len(candidates) or not np.array_equal(candidates, np.unique(candidates))
+            or candidates[0] < 0 or candidates[-1] >= len(species)):
+        raise ValueError("Invalid classification candidate IDs")
+    top = candidates[np.argsort(-scores[:, candidates], axis=1, kind="stable")]
     pred = top[:, 0]
-    k = min(5, len(species))
+    k = min(5, len(candidates))
     confusion = confusion_matrix(y, pred, labels=labels)
     supports = confusion.sum(axis=1)
     present = labels[supports > 0]
@@ -57,9 +61,27 @@ def metrics(y: np.ndarray, scores: np.ndarray, species) -> dict:
     }
 
 
-def fit_probe(x, y, train, val, species, strengths=(0.1, 1.0, 10.0), class_weight="balanced"):
-    if min(strengths) <= 0 or any(set(y[mask]) != set(range(len(species))) for mask in (train, val)):
-        raise ValueError("Train/val must cover every class; C must be positive")
+def probe_scores(probe, features, classes):
+    probabilities = probe.predict_proba(features)
+    scores = np.zeros((len(features), classes), dtype=probabilities.dtype)
+    scores[:, probe.classes_] = probabilities
+    return scores
+
+
+def probe_parameters(probe, classes):
+    weights = np.zeros((classes, probe.coef_.shape[1]), dtype=probe.coef_.dtype)
+    bias = np.zeros(classes, dtype=probe.intercept_.dtype)
+    ids = probe.classes_[1:] if len(probe.classes_) == 2 else probe.classes_
+    weights[ids], bias[ids] = probe.coef_, probe.intercept_
+    return weights, bias
+
+
+def fit_probe(x, y, train, val, species, strengths=(0.1, 1.0, 10.0), class_weight="balanced",
+              *, allow_partial=False):
+    if min(strengths) <= 0 or len(set(y[train])) < 2 or not len(y[val]):
+        raise ValueError("A probe needs two training classes, validation samples, and positive C")
+    if not allow_partial and any(set(y[ids]) != set(range(len(species))) for ids in (train, val)):
+        raise ValueError("Train/val must cover every class")
     trials = []
     best = None
     best_key = (-1.0, float("-inf"))
@@ -67,7 +89,8 @@ def fit_probe(x, y, train, val, species, strengths=(0.1, 1.0, 10.0), class_weigh
         for c in strengths:
             probe = LogisticRegression(C=c, max_iter=1000, class_weight=class_weight)
             probe.fit(x[train], y[train])
-            score = metrics(y[val], probe.predict_proba(x[val]), species)
+            score = metrics(y[val], probe_scores(probe, x[val], len(species)), species,
+                            probe.classes_)
             trials.append({"C": c, "val_top1": score["top1"], "val_macro_f1": score["macro_f1"]})
             key = (score["macro_f1"], -c)
             if key > best_key:
@@ -96,23 +119,23 @@ def main():
         raise ValueError("Test split has no eligible inputs")
     if not allows_partial_test and test_classes != set(range(len(species))):
         raise ValueError("Test split does not cover every class")
-    probe, trials = fit_probe(x, y, train, val, species)
+    probe, trials = fit_probe(x, y, train, val, species, allow_partial=allows_partial_test)
     result = {
         "experiment": "A" if args.modality == "image" else "B", "encoder": metadata,
         "embeddings_sha256": sha_file(args.embeddings), "dim": x.shape[1],
         "probe": {"type": "logistic regression", "normalization": "l2",
-                  "class_weight": "balanced", "chosen_c": probe.C, "trials": trials},
-        "metrics": {s: metrics(y[split == s], probe.predict_proba(x[split == s]), species)
+                  "class_weight": "balanced", "chosen_c": probe.C, "trials": trials,
+                  "missing_train_classes": [s.scientific_name for s in species
+                                            if s.class_id not in probe.classes_]},
+        "metrics": {s: metrics(y[split == s], probe_scores(probe, x[split == s], len(species)),
+                               species, probe.classes_)
                     for s in SPLITS},
     }
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    weights, bias = probe.coef_, probe.intercept_
-    if len(species) == 2:
-        weights = np.vstack([np.zeros_like(weights), weights])
-        bias = np.r_[0.0, bias]
+    weights, bias = probe_parameters(probe, len(species))
     with (args.output / "probe.npz").open("wb") as stream:
-        np.savez_compressed(stream, weights=weights, bias=bias,
+        np.savez_compressed(stream, weights=weights, bias=bias, trained_class_ids=probe.classes_,
                             names=[s.scientific_name for s in species],
                             metadata=json.dumps(metadata, sort_keys=True))
     for s, m in result["metrics"].items():

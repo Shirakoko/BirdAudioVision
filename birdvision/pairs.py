@@ -23,6 +23,33 @@ class Pairs:
     kind: str
 
 
+@dataclass
+class VideoSamples:
+    image: np.ndarray
+    audio: np.ndarray
+    y: np.ndarray
+    split: np.ndarray
+    available: np.ndarray
+
+
+def load_video_samples(dataset, image_file, audio_file):
+    """All videos for classification; a zero buffer behind a false mask is not audio."""
+    image, pictures, species, _ = read_features(dataset, image_file, "image")
+    embeddings, recordings, _, _ = read_features(dataset, audio_file, "audio")
+    pairs = pair_indices(pictures, recordings, "instance", 0)
+    if not pairs or len(pairs) != len(recordings):
+        raise ValueError("Each video audio feature needs its same-clip image")
+    audio = np.zeros((len(pictures), embeddings.shape[1]), dtype=embeddings.dtype)
+    available = np.zeros((len(pictures), 2), dtype=bool)
+    available[:, 0] = True
+    ii, ai = np.array(pairs, dtype=int).T
+    audio[ii] = embeddings[ai]
+    available[ii, 1] = True
+    class_ids = {s.scientific_name: s.class_id for s in species}
+    return VideoSamples(image, audio, np.array([class_ids[r.scientific_name] for r in pictures]),
+                        np.array([r.split for r in pictures]), available)
+
+
 def pair_indices(images, audio, kind, seed):
     if kind == "instance":
         ai = {r.pair_id: i for i, r in enumerate(audio) if r.pair_id}
@@ -69,11 +96,10 @@ def load_pairs(dataset, image_file, audio_file, kind, seed=42):
     )
     for split in SPLITS:
         covered = set(x.y[x.split == split])
-        if kind == "instance" and split == "test":
-            # A whole species can lack usable test audio. Its image-only clips
-            # remain in the official all-video report, outside the paired subset.
-            if not covered:
-                raise ValueError("No paired test videos for the instance track")
+        if kind == "instance":
+            minimum = 1 if split == "test" else 2
+            if len(covered) < minimum:
+                raise ValueError(f"Instance {split} needs paired samples of {minimum} species")
         elif covered != set(class_ids.values()):
             raise ValueError(f"Pair track {kind} lacks complete taxonomy coverage in {split}")
     return x

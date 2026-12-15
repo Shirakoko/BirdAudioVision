@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from .align import retrieval, tensors
-from .baseline import fit_probe, metrics, read_features
+from .baseline import fit_probe, metrics, probe_parameters, probe_scores, read_features
 from .fusion import (
     ARCHITECTURES,
     MODES,
@@ -16,9 +16,10 @@ from .fusion import (
     fit_temperature,
     scores_for_modes,
     train_fusion,
+    validation_scores,
 )
 from .manifest import SPLITS, sha_file
-from .pairs import load_pairs
+from .pairs import load_pairs, load_video_samples
 from .predict import load_fusion
 
 
@@ -55,37 +56,63 @@ def paired_gain(y, candidate, reference, clusters, seed, trials=3000):
             "clusters": len(sums)}
 
 
-def evaluate_baselines(pairs, split, output):
+def video_training_summary(video, species):
+    report = {}
+    for split in ("train", "val"):
+        ids = video.split == split
+        paired = ids & video.available.all(axis=1)
+        classes = set(video.y[paired])
+        report[split] = {"videos": int(ids.sum()), "paired": int(paired.sum()),
+                         "image_only": int((ids & ~paired).sum()),
+                         "missing_paired_classes": [s.scientific_name for s in species
+                                                    if s.class_id not in classes]}
+    return report
+
+
+def video_probe_inputs(video, name):
+    index = 0 if name == "A" else 1
+    available = video.available[:, index]
+    return (video.image if name == "A" else video.audio, video.y,
+            (video.split == "train") & available, (video.split == "val") & available)
+
+
+def evaluate_baselines(pairs, split, output, video=None):
     predictions = {}
     reports = {}
     for name, features in (("A", pairs.image), ("B", pairs.audio)):
-        probe, trials = fit_probe(features, pairs.y, split["train"], split["val"], pairs.species)
-        scores = {s: probe.predict_proba(features[indices]) for s, indices in split.items()}
+        dev = (video_probe_inputs(video, name) if video is not None else
+               (features, pairs.y, split["train"], split["val"]))
+        probe, trials = fit_probe(*dev, pairs.species, allow_partial=video is not None and name == "B")
+        scores = {s: probe_scores(probe, features[ids], len(pairs.species)) for s, ids in split.items()}
         reports[name] = {"C": probe.C, "val_trials": trials, "metrics": {
-            s: metrics(pairs.y[split[s]], scores[s], pairs.species) for s in SPLITS
+            s: metrics(pairs.y[split[s]], scores[s], pairs.species, probe.classes_) for s in SPLITS
         }}
+        if video is not None:
+            reports[name]["missing_train_classes"] = [s.scientific_name for s in pairs.species
+                                                     if s.class_id not in probe.classes_]
         predictions[name] = scores["test"]
-        weights, bias = probe.coef_, probe.intercept_
-        if len(pairs.species) == 2:
-            weights, bias = np.vstack([np.zeros_like(weights), weights]), np.r_[0.0, bias]
+        test = split["test"]
+        reports[name]["test_audio_quality"] = eval_quality(
+            pairs.y[test], scores["test"], pairs.quality[test], pairs.species, probe.classes_)
+        weights, bias = probe_parameters(probe, len(pairs.species))
         np.savez_compressed(
             output / f"probe_{name}.npz", weights=weights, bias=bias,
-            names=[s.scientific_name for s in pairs.species],
+            names=[s.scientific_name for s in pairs.species], trained_class_ids=probe.classes_,
         )
     return reports, predictions
 
 
-def eval_quality(y, logits, quality, species):
+def eval_quality(y, logits, quality, species, eligible=None):
     return {
-        q: metrics(y[quality == q], logits[quality == q], species)
+        q: metrics(y[quality == q], logits[quality == q], species, eligible)
         for q in np.unique(quality) if q not in ("unknown", "missing")
     }
 
 
-def describe_run(model, paired, config, files, split, val_selection, x, a, y, out_path):
+def describe_run(model, paired, config, files, split, val_selection, x, a, y, out_path, validation):
     target = paired.y
-    vals = scores_for_modes(model, x[split["val"]], a[split["val"]])
-    temperatures = {mode: fit_temperature(vals[mode], target[split["val"]]) for mode in MODES}
+    vals = validation_scores(model, *validation)
+    temperatures = {mode: fit_temperature(*vals[mode]) for mode in MODES}
     scores = {}
     details = {}
     for name, ids in split.items():
@@ -178,14 +205,17 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     split = {s: np.flatnonzero(paired.split == s) for s in SPLITS}
     x, a, y = tensors(paired)
+    video = load_video_samples(args.dataset, args.image, args.audio) if args.track == "instance" else None
+    tx, ta, ty = tensors(video) if video is not None else (x, a, y)
+    dev_split = {s: np.flatnonzero((video.split if video is not None else paired.split) == s)
+                 for s in ("train", "val")}
+    available = torch.from_numpy(video.available) if video is not None else None
+    v = dev_split["val"]
+    validation = (tx[v], ta[v], ty[v], available[v] if available is not None else None)
     selected = {}
-    reports, preds = evaluate_baselines(paired, split, args.output)
+    reports, preds = evaluate_baselines(paired, split, args.output, video)
     test = split["test"]
     clusters = group_clusters([paired.groups[i] for i in test])
-    for name in ("A", "B"):
-        reports[name]["test_audio_quality"] = eval_quality(paired.y[test], preds[name],
-                                                           paired.quality[test], paired.species)
-
     def trial(group, method, probability, key):
         cfg = {"image_dim": x.shape[1], "audio_dim": a.shape[1], "dim": aligned["dim"],
                "classes": len(paired.species), "architecture": method,
@@ -193,13 +223,13 @@ def main():
                "training_seed": args.seed, "epochs_budget": args.epochs,
                "batch_size": args.batch_size}
         model, selection = train_fusion(
-            x, a, y, split["train"], split["val"], paired.species, method, aligned["dim"],
+            tx, ta, ty, dev_split["train"], v, paired.species, method, aligned["dim"],
             aligned["weights"] if group == "D" else None, args.seed, args.epochs,
-            args.batch_size, probability,
+            args.batch_size, probability, available=available,
         )
         selection["pair_seed"] = args.pair_seed
         reports[key], by_mode = describe_run(model, paired, cfg, files, split, selection,
-                                             x, a, y, args.output / f"{key}.pt")
+                                             x, a, y, args.output / f"{key}.pt", validation)
         preds.update({f"{key}_{mode}": scores for mode, scores in by_mode.items()})
         top = reports[key]["metrics"]["test"]["both"]["top1"]
         print(f"{key}: val selection={selection['score']:.4f}; test both Top-1={top:.2%}",
@@ -233,6 +263,7 @@ def main():
         "bootstrap": "3000 paired draws over connected source groups, percentile interval",
     }
     if paired.kind == "instance":
+        result["video_training_coverage"] = video_training_summary(video, paired.species)
         result["all_video_test"] = score_all_test_videos(
             args.dataset, args.image, args.audio, args.output, selected,
         )

@@ -73,15 +73,19 @@ $run = "runs/ssw60-video"
 & $py -m birdvision.benchmark $data "$run/image.npz" "$run/audio.npz" "$run/alignment/projection.pt" "$run/benchmark" --track instance
 ```
 
-完整视频测试会另外报告无有效音轨时回退到图像的结果。A/B/C/D 的直接对照仍固定在都有两种输入的子集。可用 `--capture-groups` 提供源拍摄批次或拍摄者分组；官方 train/test 按拍摄者分离，缺少额外分组字段时 val 使用原始视频 ID 作为代理。
+完整视频测试会另外报告无有效音轨时回退到图像的结果。A/B/C/D 的直接对照仍固定在都有两种输入的子集。解码后先把共享完全相同画面或音轨的片段合到同一组，再从官方 `train` 选验证集；不删重复片段，不移动官方 `test`，若内容分组跨官方 `train/test` 则报错。可用 `--capture-groups` 补充已知拍摄批次；无此元数据时，使用资产编号与精确内容哈希作为验证集分组代理。
 
-完整包校验、解包并阅读使用条款后，也可用一条命令按阶段执行。它先核对官方测试清单，输出 `coverage.json`（全视频、成对、回退到图像的分母及类别覆盖），然后提取特征、分别运行独立 A/B 基线，再进入对齐、融合和结果复算：
+完整包校验、解包并阅读使用条款后，也可用一条命令按阶段执行。它先逐条核对视频的官方集合和两种模态的物种标签，输出 `coverage.json`（全视频、成对、回退到图像的分母及类别覆盖），然后提取特征、分别运行独立 A/B 基线，再进入对齐、融合和结果复算：
 
 ```powershell
 & $py -m birdvision.run_ssw60_video .cache/ssw60-official data/ssw60-video runs/ssw60-video --research-terms-reviewed
 ```
 
-首次准备要求输出目录为空。可用 `--through-stage prepare` 先看覆盖；准备完成后用 `--from-stage encode` 继续，或从已满足先决条件的 `baselines`、`align`、`benchmark`、`verify` 阶段恢复。未核验的发行包不会启动实验。配对训练集和验证集必须覆盖全部类别；如果某物种只有无可用音轨的测试视频，`coverage.json` 会把它列为配对子集缺类，配对指标记录该类样本量为 0、召回率为空。该物种的视频仍全部计入官方全量结果，模型仅用画面预测。
+首次准备要求输出目录为空。可用 `--through-stage prepare` 先看覆盖；准备完成后用 `--from-stage encode` 继续，或从已满足先决条件的 `baselines`、`align`、`benchmark`、`verify` 阶段恢复。未核验的发行包不会启动实验。缺少可用音轨的测试视频仍全部计入官方全量结果，模型仅用画面预测。某类在配对子集完全没有测试项时，配对指标将它记为样本量 0、召回率为空。
+
+对齐只用真实声画配对；分类训练则使用该片段实际有的输入。图像基线 A 和融合模型 C/D 可从无音轨的训练片段学习，音频基线 B 只用真实音轨。SSW60 的 *Accipiter striatus* 在官方训练侧 64 段均无可用音轨，但 26 段测试视频均有音轨：保留该类及其全部测试项，B 不会把未训练过的类别列为候选。融合选型和温度校准只看验证集；只用图像时可用全部验证片段，其余模式只用有声画的验证片段。
+
+显存不足时，可加 `--image-batch-size 4` 减少 BioCLIP 每次处理的图片数（默认 16），不减少样本或影响 BirdNET 批大小。若仍无法使用 GPU，可用 `--device cpu` 运行图像编码。
 
 ## 5. 核查补充数据集
 

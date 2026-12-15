@@ -31,7 +31,7 @@ from birdvision.manifest import Media, Species, audit, sha_file, write_csv
 from birdvision.pairs import load_pairs, pair_indices
 from birdvision.ssw_download import download, get_chunk
 from birdvision.ssw_extract import extract_video_track
-from birdvision.ssw_video import archive_proof, convert_row, split_assets
+from birdvision.ssw_video import archive_proof, convert_row, merge_duplicate_capture_groups, split_assets
 
 
 def media(modality, asset, split, species="Aix sponsa", pair=""):
@@ -64,6 +64,28 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(actual["4"], "test")
         with self.assertRaisesRegex(ValueError, "Official train/test conflict"):
             split_assets(rows, groups | {"4": "X"}, 42, 0.2)
+
+    def test_video_duplicates_form_transitive_groups_without_changing_official_test(self):
+        image = media("image", "1", "train")
+        sound = media("audio", "2", "train")
+        spans = [image, replace(media("image", "2", "val"), sha256=image.sha256),
+                 sound, replace(media("audio", "3", "val"), sha256=sound.sha256)]
+        asset_groups = {key: "capture:" + key for key in ("1", "2", "3", "4", "5")}
+        groups, merges = merge_duplicate_capture_groups(spans, asset_groups)
+        self.assertEqual(merges, {"image": 1, "audio": 1})
+        self.assertEqual(len({groups[x] for x in ("1", "2", "3")}), 1)
+        source = [{"asset_id": x, "label": "0", "split": "test" if x == "5" else "train"}
+                  for x in asset_groups]
+        split = split_assets(source, groups, 42, .2)
+        self.assertEqual(len({split[x] for x in ("1", "2", "3")}), 1)
+        self.assertEqual(split["5"], "test")
+        test_copy = replace(media("image", "5", "test"), sha256=image.sha256)
+        crossing, _ = merge_duplicate_capture_groups(spans + [test_copy], asset_groups)
+        with self.assertRaisesRegex(ValueError, "Official train/test conflict"):
+            split_assets(source, crossing, 42, .2)
+        with self.assertRaisesRegex(ValueError, "crosses official labels"):
+            merge_duplicate_capture_groups(
+                spans + [replace(test_copy, scientific_name="Anas platyrhynchos")], asset_groups)
 
     def test_cluster_deltas_preserve_matched_source_dependencies(self):
         clusters = group_clusters([("a", "b"), ("c", "d"), ("b", "c"), ("e", "f")])
