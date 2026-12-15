@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="338" viewBox="0 0 640 338" role="img" aria-labelledby="title desc">
+  <title id="title">SSW60 官方视频测试：融合相对仅画面的 Top-1 变化</title>
+  <desc id="desc">验证集选出的对齐加拼接模型 D 减去图像基线 A，单位为百分点。音轨标为可靠的 953 段提高 3.57；标为不可靠但音轨可用的 894 段下降 4.81；无可用音轨的 91 段无变化；全部 1,938 段下降 0.46。差值从未取整的准确率计算。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; fill: #18283f }
+    .bg { fill: #f7f9fc; stroke: #dce5ee }
+    .title { font-size: 28px; font-weight: 700 }
+    .sub, .tick, .n { font-size: 21px; fill: #4d6075 }
+    .name, .value { font-size: 24px; font-weight: 600 }
+    .grid { stroke: #cbd7e3; fill: none }
+    .zero { stroke: #53667d; stroke-width: 2 }
+    .gain { fill: #157265 }
+    .loss { fill: #a1442c }
+    .neutral { fill: #52647a }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #edf3fa }
+      .bg { fill: #111b28; stroke: #39495c }
+      .sub, .tick, .n { fill: #c0ccda }
+      .grid { stroke: #39495c }
+      .zero { stroke: #9baec3 }
+      .gain { fill: #67c8b4 }
+      .loss { fill: #f29c83 }
+      .neutral { fill: #b0bed0 }
+    }
+  </style>
+  <rect class="bg" x="1" y="1" width="638" height="336" rx="14"/>
+  <text class="title" x="22" y="39">融合相对仅画面的 Top-1 变化</text>
+  <text class="sub" x="22" y="69">SSW60 视频 · D 减 A（百分点）</text>
+  <path class="grid" d="M198 88v202 M478 88v202" stroke-dasharray="3 5"/>
+  <path class="zero" d="M338 88v202"/>
+  <path class="grid" d="M22 243h596 M198 292h280"/>
+  <g class="name">
+    <text x="22" y="109">标为可靠</text><text x="22" y="162">标为不可靠</text>
+    <text x="22" y="215">无可用音轨</text><text x="22" y="264">全部视频</text>
+  </g>
+  <g class="n">
+    <text x="22" y="131">953 段</text><text x="22" y="184">894 段</text>
+    <text x="22" y="237" dy="-1">91 段</text><text x="22" y="286">1,938 段</text>
+  </g>
+  <!-- The common zero is x=338; each percentage point spans 28 units. -->
+  <rect class="gain" x="338" y="99" width="99.90" height="14" rx="2"/>
+  <rect class="loss" x="203.32" y="152" width="134.68" height="14" rx="2"/>
+  <circle class="neutral" cx="338" cy="212" r="5"/>
+  <rect class="loss" x="325.00" y="254" width="13.00" height="14" rx="2"/>
+  <g class="value" text-anchor="end">
+    <text class="gain" x="616" y="114">+3.57</text><text class="loss" x="616" y="167">−4.81</text>
+    <text x="616" y="220">0.00</text><text class="loss" x="616" y="269">−0.46</text>
+  </g>
+  <g class="tick" text-anchor="middle">
+    <text x="198" y="321">−5</text><text x="338" y="321">0</text><text x="478" y="321">+5</text>
+  </g>
+</svg>
