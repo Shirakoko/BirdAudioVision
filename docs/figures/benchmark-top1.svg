@@ -1,46 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="267" viewBox="0 0 760 267" role="img" aria-labelledby="title desc">
-  <title id="title">60 类物种级配对测试 Top-1 准确率</title>
-  <desc id="desc">相同的 360 个测试项上，A 仅照片 95.83%；B 仅录音 84.17%；C 拼接融合 98.89%；D 对齐加注意力融合 99.17%。横轴范围从 0 到 100。</desc>
-  <style>
-    text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif }
-    .label { fill: #23344e; font-size: 26px }
-    .tick { fill: #4b5d78; font-size: 23px }
-    .value { fill: #17243b; font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums }
-    .panel { fill: #f7f9fc; stroke: #dee6f0 }
-    .grid { stroke: #d8e1ee }
-    @media (prefers-color-scheme: dark) {
-      .label, .value { fill: #edf3ff }
-      .tick { fill: #b9c9df }
-      .panel { fill: #0f1827; stroke: #33415a }
-      .grid { stroke: #37465e }
-    }
-  </style>
-  <rect class="panel" x="1" y="1" width="758" height="265" rx="16"/>
-  <path class="grid" fill="none" d="M 220 26 V 198 M 319.5 26 V 198 M 419 26 V 198 M 518.5 26 V 198 M 618 26 V 198"/>
-  <g class="tick" text-anchor="middle">
-    <text x="220" y="221">0</text>
-    <text x="319.5" y="221">25</text>
-    <text x="419" y="221">50</text>
-    <text x="518.5" y="221">75</text>
-    <text x="618" y="221">100</text>
-    <text x="419" y="250">Top-1 准确率 (%)</text>
-  </g>
-  <g class="label" text-anchor="start">
-    <text x="25" y="56">A 仅照片</text>
-    <text x="25" y="99">B 仅录音</text>
-    <text x="25" y="142">C 拼接融合</text>
-    <text x="25" y="185">D 对齐+注意力</text>
-  </g>
-  <g>
-    <rect x="220" y="35" width="381.42" height="25" rx="4" fill="#7288b0"/>
-    <rect x="220" y="78" width="334.98" height="25" rx="4" fill="#538c82"/>
-    <rect x="220" y="121" width="393.58" height="25" rx="4" fill="#827bbb"/>
-    <rect x="220" y="164" width="394.68" height="25" rx="4" fill="#497fda"/>
-  </g>
-  <g class="value">
-    <text x="613" y="56">95.83%</text>
-    <text x="566" y="99">84.17%</text>
-    <text x="625" y="142">98.89%</text>
-    <text x="626" y="185">99.17%</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="426" viewBox="0 0 760 426" role="img" aria-labelledby="title desc">
+<title id="title">鸟种分类准确率</title><desc id="desc">独立照片与录音按标注鸟种配对；SSW60 视频测试集共 1,938 段，其中 1,847 段有可用音轨，91 段由融合模型仅用画面分类；按鸟种配对（360 对）只看图像：95.83%；按鸟种配对（360 对）只听音频：84.17%；按鸟种配对（360 对）随机初始化融合：98.89%；按鸟种配对（360 对）对比对齐融合：99.17%；有可用音轨的子集（1,847 段）只看图像：90.15%；有可用音轨的子集（1,847 段）只听音频：41.47%；有可用音轨的子集（1,847 段）随机初始化融合：89.12%；有可用音轨的子集（1,847 段）对比对齐融合：89.66%；全部测试视频（1,938 段）只看图像：90.14%；全部测试视频（1,938 段）只听音频：—；全部测试视频（1,938 段）随机初始化融合：89.11%；全部测试视频（1,938 段）对比对齐融合：89.68%</desc>
+<style>
+    :root{--bg:#f8fafc;--ink:#13263a;--axis:#455b6d;--grid:#d3dfe9;--mark:#126657;--loss:#a5402b;--soft:#8197ad}
+    @media(prefers-color-scheme:dark){:root{--bg:#13212e;--ink:#eef5fa;--axis:#c1d0db;--grid:#405463;--mark:#85d8c6;--loss:#ffad98;--soft:#8199ad}}
+    text{fill:var(--ink);font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}
+    .bg{fill:var(--bg);stroke:var(--grid)}.grid{stroke:var(--grid)}.link{stroke:var(--axis);stroke-width:1.5}
+    .muted{fill:var(--axis)}.strong{font-weight:700}.before{fill:var(--bg);stroke:var(--axis);stroke-width:2}
+    .after,.gain{fill:var(--mark)}.loss{fill:var(--loss)}.neutral{fill:var(--axis)}.reference{fill:var(--soft)}
+    .whisker{stroke:var(--mark);stroke-width:2}.split{stroke:var(--bg);stroke-width:2}</style><rect x=".5" y=".5" width="759" height="425" rx="15" class="bg"/>
+<text x="22" y="37" text-anchor="start" font-size="25" class="strong">鸟种分类准确率</text>
+<text x="22" y="67" text-anchor="start" font-size="18" class="muted">每个样本从 60 种鸟中选第一候选，按标注鸟种计分（Top-1）</text>
+<text x="179" y="107" text-anchor="start" font-size="18" class="strong">独立照片与录音</text>
+<text x="552" y="107" text-anchor="middle" font-size="18" class="strong">SSW60 视频测试集</text>
+<line x1="179.00" y1="119" x2="360.00" y2="119" class="grid"/>
+<line x1="367.00" y1="119" x2="738.00" y2="119" class="link"/>
+<text x="22" y="201" text-anchor="start" font-size="18" class="ink">只看图像</text>
+<text x="22" y="238" text-anchor="start" font-size="18" class="ink">只听音频</text>
+<text x="22" y="275" text-anchor="start" font-size="18" class="ink">随机初始化融合</text>
+<text x="22" y="312" text-anchor="start" font-size="18" class="ink">对比对齐融合</text>
+<text x="179" y="144" text-anchor="start" font-size="18" class="strong">按鸟种配对</text>
+<text x="179" y="166" text-anchor="start" font-size="16" class="muted">360 对</text>
+<line x1="179.00" y1="180" x2="179.00" y2="321" class="grid"/>
+<text x="179.0" y="344" text-anchor="middle" font-size="15" class="muted">0</text>
+<line x1="235.00" y1="180" x2="235.00" y2="321" class="grid"/>
+<text x="235.0" y="344" text-anchor="middle" font-size="15" class="muted">50</text>
+<line x1="291.00" y1="180" x2="291.00" y2="321" class="grid"/>
+<text x="291.0" y="344" text-anchor="middle" font-size="15" class="muted">100%</text>
+<rect x="179.00" y="189" width="107.33" height="12" rx="2" class="reference"/>
+<text x="360" y="201" text-anchor="end" font-size="17" class="ink">95.83%</text>
+<rect x="179.00" y="226" width="94.27" height="12" rx="2" class="reference"/>
+<text x="360" y="238" text-anchor="end" font-size="17" class="ink">84.17%</text>
+<rect x="179.00" y="263" width="110.76" height="12" rx="2" class="reference"/>
+<text x="360" y="275" text-anchor="end" font-size="17" class="ink">98.89%</text>
+<rect x="179.00" y="300" width="111.07" height="12" rx="2" class="after"/>
+<text x="360" y="312" text-anchor="end" font-size="17" class="strong">99.17%</text>
+<text x="367" y="144" text-anchor="start" font-size="18" class="strong">有可用音轨的子集</text>
+<text x="367" y="166" text-anchor="start" font-size="16" class="muted">1,847 段</text>
+<line x1="367.00" y1="180" x2="367.00" y2="321" class="grid"/>
+<text x="367.0" y="344" text-anchor="middle" font-size="15" class="muted">0</text>
+<line x1="423.00" y1="180" x2="423.00" y2="321" class="grid"/>
+<text x="423.0" y="344" text-anchor="middle" font-size="15" class="muted">50</text>
+<line x1="479.00" y1="180" x2="479.00" y2="321" class="grid"/>
+<text x="479.0" y="344" text-anchor="middle" font-size="15" class="muted">100%</text>
+<rect x="367.00" y="189" width="100.96" height="12" rx="2" class="after"/>
+<text x="548" y="201" text-anchor="end" font-size="17" class="strong">90.15%</text>
+<rect x="367.00" y="226" width="46.45" height="12" rx="2" class="reference"/>
+<text x="548" y="238" text-anchor="end" font-size="17" class="ink">41.47%</text>
+<rect x="367.00" y="263" width="99.81" height="12" rx="2" class="reference"/>
+<text x="548" y="275" text-anchor="end" font-size="17" class="ink">89.12%</text>
+<rect x="367.00" y="300" width="100.42" height="12" rx="2" class="reference"/>
+<text x="548" y="312" text-anchor="end" font-size="17" class="ink">89.66%</text>
+<text x="555" y="144" text-anchor="start" font-size="18" class="strong">全部测试视频</text>
+<text x="555" y="166" text-anchor="start" font-size="16" class="muted">1,938 段</text>
+<line x1="555.00" y1="180" x2="555.00" y2="321" class="grid"/>
+<text x="555.0" y="344" text-anchor="middle" font-size="15" class="muted">0</text>
+<line x1="611.00" y1="180" x2="611.00" y2="321" class="grid"/>
+<text x="611.0" y="344" text-anchor="middle" font-size="15" class="muted">50</text>
+<line x1="667.00" y1="180" x2="667.00" y2="321" class="grid"/>
+<text x="667.0" y="344" text-anchor="middle" font-size="15" class="muted">100%</text>
+<rect x="555.00" y="189" width="100.96" height="12" rx="2" class="after"/>
+<text x="736" y="201" text-anchor="end" font-size="17" class="strong">90.14%</text>
+<text x="736" y="238" text-anchor="end" font-size="17" class="ink">—</text>
+<rect x="555.00" y="263" width="99.81" height="12" rx="2" class="reference"/>
+<text x="736" y="275" text-anchor="end" font-size="17" class="ink">89.11%</text>
+<rect x="555.00" y="300" width="100.44" height="12" rx="2" class="reference"/>
+<text x="736" y="312" text-anchor="end" font-size="17" class="ink">89.68%</text>
+<line x1="22.00" y1="359" x2="738.00" y2="359" class="grid"/>
+<text x="22" y="384" text-anchor="start" font-size="16" class="muted">全部 1,938 段 = 1,847 段有可用音轨 + 91 段缺可用音轨。</text>
+<text x="22" y="407" text-anchor="start" font-size="16" class="muted">缺可用音轨时，融合模型只看画面；只听音频的模型仅在视频子集上计分。</text>
 </svg>

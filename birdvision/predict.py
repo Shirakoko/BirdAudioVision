@@ -11,6 +11,7 @@ from scipy.special import softmax
 from .encode import AudioEncoder, ImageEncoder, checked_features
 from .fusion import FusionNet, modality_divergence, mode_mask, scores_for_modes
 from .manifest import sha_file
+from .policy import load_policy, route
 
 
 def load_fusion(path):
@@ -33,7 +34,7 @@ def compatible_encoder(encoder, expected):
     return encoder
 
 
-def classify(model, stored, image=None, audio=None, top_k=5, consistency_threshold=None):
+def classify(model, stored, image=None, audio=None, top_k=5, consistency_threshold=None, policy=None):
     if image is None and audio is None:
         raise ValueError("Supply an image, audio, or both")
     if top_k < 1:
@@ -53,19 +54,26 @@ def classify(model, stored, image=None, audio=None, top_k=5, consistency_thresho
             xs[modality] = torch.from_numpy(expected.reshape(1, dim))
     warning = None
     temperatures = stored["temperature"]
-    if mode == "both" and consistency_threshold is not None:
+    used = mode
+    if mode == "both" and (consistency_threshold is not None or policy is not None):
         scores = scores_for_modes(model, xs["image"], xs["audio"])
-        divergence = float(modality_divergence(scores, temperatures)[0])
-        logits = scores[mode][0]
-        warning = {"status": "review_modalities" if divergence > consistency_threshold else
-                             "not_flagged",
-                   "js_nats": divergence, "threshold": consistency_threshold,
-                   "image_top1": stored["names"][int(scores["image_only"][0].argmax())],
-                   "audio_top1": stored["names"][int(scores["audio_only"][0].argmax())]}
+        if consistency_threshold is not None:
+            divergence = float(modality_divergence(scores, temperatures)[0])
+            warning = {"status": "review_modalities" if divergence > consistency_threshold else
+                                 "not_flagged",
+                       "js_nats": divergence, "threshold": consistency_threshold,
+                       "image_top1": stored["names"][int(scores["image_only"][0].argmax())],
+                       "audio_top1": stored["names"][int(scores["audio_only"][0].argmax())]}
+        if policy is not None:
+            batch, fallback = route(scores, temperatures, policy["js_cutoff"])
+            probs = batch[0]
+            used = "image_only" if fallback[0] else mode
+        else:
+            probs = softmax(scores[mode][0] / temperatures[mode])
     else:
         with torch.inference_mode():
             logits = model(xs["image"], xs["audio"], mode_mask(1, mode))[0].numpy()
-    probs = softmax(logits / temperatures[mode])
+        probs = softmax(logits / temperatures[mode])
     indices = np.argsort(-probs, kind="stable")[:top_k]
     result = {"mode": mode, "track_trained": stored["track"], "predictions": [
         {"scientific_name": stored["names"][int(i)], "probability": float(probs[i])}
@@ -73,6 +81,8 @@ def classify(model, stored, image=None, audio=None, top_k=5, consistency_thresho
     ]}
     if warning is not None:
         result["input_consistency"] = warning
+    if policy is not None:
+        result["decision"] = {"used": used}
     return result
 
 
@@ -86,6 +96,8 @@ def main():
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--consistency-report", type=Path,
                         help="Optional calibrated conflict report for this exact checkpoint")
+    parser.add_argument("--reliability-report", type=Path,
+                        help="Use the calibrated image fallback on conflicting paired inputs")
     args = parser.parse_args()
     if args.image is None and args.audio is None:
         parser.error("Supply --image, --audio, or both")
@@ -111,7 +123,8 @@ def main():
                                                   rms_dbfs=audio_metadata.get("rms_dbfs")),
                                      audio_metadata)
         audio = checked_features(encoder, [args.audio])
-    print(json.dumps(classify(model, stored, image, audio, args.top_k, consistency_threshold),
+    policy = load_policy(args.reliability_report, args.checkpoint) if args.reliability_report else None
+    print(json.dumps(classify(model, stored, image, audio, args.top_k, consistency_threshold, policy),
                      indent=2))
 
 

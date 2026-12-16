@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="237" viewBox="0 0 760 237" role="img" aria-labelledby="title desc">
+<title id="title">冲突回退的准确率差值 · 1,938 段测试视频</title><desc id="desc">回退 − 原融合：+1.39 [+0.72, +2.06]；回退 − 仅画面：+0.93 [−0.10, +2.01]；冲突回退 91.07%　·　原融合 89.68%　·　独立图像基线 90.14%</desc>
+<style>
+    :root{--bg:#f8fafc;--ink:#13263a;--axis:#455b6d;--grid:#d3dfe9;--mark:#126657;--loss:#a5402b;--soft:#8197ad}
+    @media(prefers-color-scheme:dark){:root{--bg:#13212e;--ink:#eef5fa;--axis:#c1d0db;--grid:#405463;--mark:#85d8c6;--loss:#ffad98;--soft:#8199ad}}
+    text{fill:var(--ink);font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}
+    .bg{fill:var(--bg);stroke:var(--grid)}.grid{stroke:var(--grid)}.link{stroke:var(--axis);stroke-width:1.5}
+    .muted{fill:var(--axis)}.strong{font-weight:700}.before{fill:var(--bg);stroke:var(--axis);stroke-width:2}
+    .after,.gain{fill:var(--mark)}.loss{fill:var(--loss)}.neutral{fill:var(--axis)}.reference{fill:var(--soft)}
+    .whisker{stroke:var(--mark);stroke-width:2}.split{stroke:var(--bg);stroke-width:2}</style><rect x=".5" y=".5" width="759" height="236" rx="15" class="bg"/>
+<text x="22" y="37" text-anchor="start" font-size="25" class="strong">冲突回退的准确率差值 · 1,938 段测试视频</text>
+<text x="22" y="67" text-anchor="start" font-size="18" class="muted">点：Top-1 差值　线：按来源组重采样的 95% 区间（百分点）</text>
+<line x1="277.00" y1="86" x2="277.00" y2="158" class="link"/>
+<text x="277.0" y="180" text-anchor="middle" font-size="16" class="muted">0</text>
+<line x1="387.00" y1="86" x2="387.00" y2="158" class="grid"/>
+<text x="387.0" y="180" text-anchor="middle" font-size="16" class="muted">+1</text>
+<line x1="497.00" y1="86" x2="497.00" y2="158" class="grid"/>
+<text x="497.0" y="180" text-anchor="middle" font-size="16" class="muted">+2</text>
+<text x="22" y="108" text-anchor="start" font-size="18" class="ink">回退 − 原融合</text>
+<line x1="356.55" y1="102" x2="503.81" y2="102" class="whisker"/>
+<line x1="356.55" y1="97" x2="356.55" y2="107" class="whisker"/>
+<line x1="503.81" y1="97" x2="503.81" y2="107" class="whisker"/>
+<circle cx="430.25" cy="102" r="6" class="after"/>
+<text x="738" y="108" text-anchor="end" font-size="18" class="strong">+1.39 [+0.72, +2.06]</text>
+<text x="22" y="148" text-anchor="start" font-size="18" class="ink">回退 − 仅画面</text>
+<line x1="265.63" y1="142" x2="498.48" y2="142" class="link"/>
+<line x1="265.63" y1="137" x2="265.63" y2="147" class="link"/>
+<line x1="498.48" y1="137" x2="498.48" y2="147" class="link"/>
+<circle cx="379.17" cy="142" r="6" class="neutral"/>
+<text x="738" y="148" text-anchor="end" font-size="18" class="strong">+0.93 [−0.10, +2.01]</text>
+<line x1="22.00" y1="194" x2="738.00" y2="194" class="grid"/>
+<text x="22" y="222" text-anchor="start" font-size="18" class="strong">冲突回退 91.07%　·　原融合 89.68%　·　独立图像基线 90.14%</text>
+</svg>

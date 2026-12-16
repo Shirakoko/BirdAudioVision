@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="270" viewBox="0 0 760 270" role="img" aria-labelledby="title desc">
   <title id="title">物种级配对与同片段配对</title>
-  <desc id="desc">左边的独立照片和独立录音只通过物种标签连接。右边的画面和音轨装在同一个视频片段里，但现场的声源不一定是画面里的目标鸟。</desc>
+  <desc id="desc">左边按物种标签配对独立照片和录音。右边从同一个视频片段取画面和音轨，音轨也可能收录画外声源。</desc>
   <style>
     text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; text-anchor: middle }
     .heading { font-size: 32px; font-weight: 700; fill: #17243b }
@@ -57,6 +57,6 @@
   <text class="label" x="513" y="187">画面</text>
   <text class="label" x="619" y="187">音轨</text>
   <path class="rule" d="M32 202h324 M404 202h324"/>
-  <text class="note" x="194" y="235">只保证属于同一物种</text>
-  <text class="note" x="566" y="235">声源未必是画面中的鸟</text>
+  <text class="note" x="194" y="235">按相同的物种标签配对</text>
+  <text class="note" x="566" y="235">音轨可包含画外声源</text>
 </svg>

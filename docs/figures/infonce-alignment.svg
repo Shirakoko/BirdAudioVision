@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="367" viewBox="0 0 1080 367" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">InfoNCE：用同种鸟的声画训练投影层</title>
+  <desc id="desc">冻结的 BioCLIP 2 和 BirdNET 提取特征。图像和音频投影层各生成 128 维单位向量，逐对点积得到相似度。矩阵演示三对声画，物种依次为甲、甲、乙：左上四格和右下格均是正例。横着读是图找音，竖着读是音找图；每个方向都先将相似度除以温度并做 softmax，再对同种候选的概率求和，取负对数。两个方向各自对查询取均值，再等权合并，更新两个投影层。</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3.5L1 8" fill="none" stroke="#29425b" stroke-width="1.7" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    text{font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',Arial,sans-serif;fill:#162a40}
+    .title{font-size:28px;font-weight:700;fill:white}.head{font-size:20px;font-weight:700}.body{font-size:18px}
+    .note{font-size:16px;fill:#395369}
+    .c{text-anchor:middle}.end{text-anchor:end}.path,.wire{fill:none;stroke:#29425b;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+    .path{marker-end:url(#tip)}.rule{stroke:#d3dee7}.positive{fill:#e0f2e8;stroke:#338067;stroke-width:1.5}
+    .other{fill:#f5f7fa;stroke:#c7d3df}.purple{fill:#eeeafa;stroke:#9484ba;stroke-width:1.5}
+  </style>
+  <rect width="1080" height="367" fill="#fff"/>
+  <rect x="211" y="12" width="658" height="53" rx="11" fill="#19395e"/>
+  <text class="title c" x="540" y="48">InfoNCE：用同种鸟的声画训练投影层</text>
+
+  <text class="head" x="20" y="108">① 提取并投影特征</text>
+  <text class="head" x="396" y="108">② 比较批内所有声画组合</text>
+  <text class="head" x="732" y="108">③ 双向计算匹配损失</text>
+  <path class="rule" d="M20 120h312m64 0h287m49 0h328"/>
+
+  <g class="c">
+    <rect x="20" y="158" width="142" height="66" rx="6" fill="#dfedfc" stroke="#7498c4"/>
+    <text class="head" x="91" y="184">BioCLIP 2</text><text class="note" x="91" y="210">图像特征 · 768 维</text>
+    <rect x="20" y="252" width="142" height="66" rx="6" fill="#e2f2e9" stroke="#77a28a"/>
+    <text class="head" x="91" y="278">BirdNET</text><text class="note" x="91" y="304">音频特征 · 1,280 维</text>
+    <rect class="purple" x="191" y="158" width="142" height="66" rx="6"/>
+    <text class="head" x="262" y="184">图像投影 MLP</text><text class="note" x="262" y="210">128 维单位向量</text>
+    <rect class="purple" x="191" y="252" width="142" height="66" rx="6"/>
+    <text class="head" x="262" y="278">音频投影 MLP</text><text class="note" x="262" y="304">128 维单位向量</text>
+    <text class="note" x="91" y="345">编码器冻结</text><text class="note" x="262" y="345">仅更新投影权重</text>
+  </g>
+  <path class="path" d="M165 191h21"/><path class="path" d="M165 285h21"/>
+  <path class="wire" d="M337 191h12q6 0 6 6v82q0 6-6 6h-12"/>
+  <path class="path" d="M355 238h34"/>
+
+  <!-- Schematic mask of positive and negative pairs. -->
+  <g id="similarities">
+    <text class="note c" x="568" y="148">录音（列）</text>
+    <g class="body c"><text x="495" y="177">甲₁</text><text x="568" y="177">甲₂</text><text x="641" y="177">乙₁</text></g>
+    <g class="note end"><text x="448" y="217">图 甲₁</text><text x="448" y="258">图 甲₂</text><text x="448" y="299">图 乙₁</text></g>
+    <g class="note c">
+      <g><rect class="positive" x="462" y="190" width="66" height="36" rx="3"/><text x="495" y="214">同种</text></g>
+      <g><rect class="positive" x="535" y="190" width="66" height="36" rx="3"/><text x="568" y="214">同种</text></g>
+      <g><rect class="other" x="608" y="190" width="66" height="36" rx="3"/><text x="641" y="214">异种</text></g>
+      <g><rect class="positive" x="462" y="231" width="66" height="36" rx="3"/><text x="495" y="255">同种</text></g>
+      <g><rect class="positive" x="535" y="231" width="66" height="36" rx="3"/><text x="568" y="255">同种</text></g>
+      <g><rect class="other" x="608" y="231" width="66" height="36" rx="3"/><text x="641" y="255">异种</text></g>
+      <g><rect class="other" x="462" y="272" width="66" height="36" rx="3"/><text x="495" y="296">异种</text></g>
+      <g><rect class="other" x="535" y="272" width="66" height="36" rx="3"/><text x="568" y="296">异种</text></g>
+      <g><rect class="positive" x="608" y="272" width="66" height="36" rx="3"/><text x="641" y="296">同种</text></g>
+    </g>
+    <rect class="positive" x="396" y="330" width="16" height="16" rx="2"/>
+    <text class="note" x="422" y="344">同种为正例</text>
+  </g>
+  <path class="path" d="M682 249h37"/>
+
+  <g>
+    <rect x="732" y="151" width="328" height="107" rx="6" fill="#fff6e1" stroke="#c8a45e"/>
+    <text class="body" x="746" y="179">按行：每张图在所有录音中找同种</text>
+    <text class="body" x="746" y="207">按列：每段录音在所有图中找同种</text>
+    <text class="note" x="746" y="240">相似度 ÷ 温度 τ → softmax 概率</text>
+    <path class="path" d="M896 262v18"/>
+    <rect x="732" y="286" width="328" height="61" rx="6" fill="#edf3fc" stroke="#7d97b9"/>
+    <text class="body c" x="896" y="311">每次查询：−ln(同种候选的总概率)</text>
+    <text class="note c" x="896" y="335">行、列分别取平均，再等权合并</text>
+  </g>
+</svg>

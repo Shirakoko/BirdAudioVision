@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="496" viewBox="0 0 760 496" role="img" aria-labelledby="title desc">
+<title id="title">对比对齐能提高鸟种分类准确率吗？</title><desc id="desc">独立照片与录音 · 360 对，拼接：随机初始化 98.89%，对比对齐 98.89%，差 0.00 个百分点（95% 区间 −0.84 至 +0.83）；独立照片与录音 · 360 对，加权求和：随机初始化 99.17%，对比对齐 98.33%，差 −0.83 个百分点（95% 区间 −2.19 至 +0.28）；独立照片与录音 · 360 对，双向交叉注意力：随机初始化 99.44%，对比对齐 99.17%，差 −0.28 个百分点（95% 区间 −0.85 至 0.00）；有可用音轨的 SSW60 视频 · 1,847 段，拼接：随机初始化 90.63%，对比对齐 89.66%，差 −0.97 个百分点（95% 区间 −2.17 至 +0.11）；有可用音轨的 SSW60 视频 · 1,847 段，加权求和：随机初始化 89.12%，对比对齐 90.63%，差 +1.52 个百分点（95% 区间 +0.43 至 +2.65），显著提升；有可用音轨的 SSW60 视频 · 1,847 段，双向交叉注意力：随机初始化 88.41%，对比对齐 88.68%，差 +0.27 个百分点（95% 区间 −1.03 至 +1.57）</desc>
+<style>
+    :root{--bg:#f8fafc;--ink:#13263a;--axis:#455b6d;--grid:#d3dfe9;--mark:#126657;--loss:#a5402b;--soft:#8197ad}
+    @media(prefers-color-scheme:dark){:root{--bg:#13212e;--ink:#eef5fa;--axis:#c1d0db;--grid:#405463;--mark:#85d8c6;--loss:#ffad98;--soft:#8199ad}}
+    text{fill:var(--ink);font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}
+    .bg{fill:var(--bg);stroke:var(--grid)}.grid{stroke:var(--grid)}.link{stroke:var(--axis);stroke-width:1.5}
+    .muted{fill:var(--axis)}.strong{font-weight:700}.before{fill:var(--bg);stroke:var(--axis);stroke-width:2}
+    .after,.gain{fill:var(--mark)}.loss{fill:var(--loss)}.neutral{fill:var(--axis)}.reference{fill:var(--soft)}
+    .whisker{stroke:var(--mark);stroke-width:2}.split{stroke:var(--bg);stroke-width:2}</style><rect x=".5" y=".5" width="759" height="495" rx="15" class="bg"/>
+<text x="22" y="37" text-anchor="start" font-size="25" class="strong">对比对齐能提高鸟种分类准确率吗？</text>
+<style>:root{--mark:#bc2635}@media(prefers-color-scheme:dark){:root{--mark:#ff8893}}</style>
+<text x="22" y="68" text-anchor="start" font-size="18" class="muted">每行使用相同的测试样本和融合模块，只改变投影层的训练起点。</text>
+<text x="22" y="107" text-anchor="start" font-size="18" class="strong">融合模块</text>
+<text x="237" y="107" text-anchor="end" font-size="17" class="strong">随机初始化</text>
+<text x="353" y="107" text-anchor="end" font-size="17" class="strong">对比对齐</text>
+<text x="558" y="107" text-anchor="middle" font-size="17" class="strong">对齐后的准确率变化（百分点）</text>
+<text x="22" y="143" text-anchor="start" font-size="18" class="strong">独立照片与录音 · 360 对</text>
+<line x1="404.00" y1="154" x2="404.00" y2="252" class="grid"/>
+<line x1="530.00" y1="154" x2="530.00" y2="252" class="link"/>
+<line x1="656.00" y1="154" x2="656.00" y2="252" class="grid"/>
+<text x="22" y="176" text-anchor="start" font-size="18" class="ink">拼接</text>
+<text x="237" y="176" text-anchor="end" font-size="18" class="ink">98.89%</text>
+<text x="353" y="176" text-anchor="end" font-size="18" class="ink">98.89%</text>
+<line x1="494.80" y1="170" x2="564.90" y2="170" class="link"/>
+<line x1="494.80" y1="166" x2="494.80" y2="174" class="link"/>
+<line x1="564.90" y1="166" x2="564.90" y2="174" class="link"/>
+<circle cx="530.00" cy="170" r="6" class="neutral"/>
+<text x="737" y="176" text-anchor="end" font-size="18" class="strong">0.00</text>
+<text x="22" y="211" text-anchor="start" font-size="18" class="ink">加权求和</text>
+<text x="237" y="211" text-anchor="end" font-size="18" class="ink">99.17%</text>
+<text x="353" y="211" text-anchor="end" font-size="18" class="ink">98.33%</text>
+<line x1="438.20" y1="205" x2="541.76" y2="205" class="link"/>
+<line x1="438.20" y1="201" x2="438.20" y2="209" class="link"/>
+<line x1="541.76" y1="201" x2="541.76" y2="209" class="link"/>
+<circle cx="495.00" cy="205" r="6" class="neutral"/>
+<text x="737" y="211" text-anchor="end" font-size="18" class="strong">−0.83</text>
+<text x="22" y="246" text-anchor="start" font-size="18" class="ink">双向交叉注意力</text>
+<text x="237" y="246" text-anchor="end" font-size="18" class="ink">99.44%</text>
+<text x="353" y="246" text-anchor="end" font-size="18" class="ink">99.17%</text>
+<line x1="494.41" y1="240" x2="530.00" y2="240" class="link"/>
+<line x1="494.41" y1="236" x2="494.41" y2="244" class="link"/>
+<line x1="530.00" y1="236" x2="530.00" y2="244" class="link"/>
+<circle cx="518.33" cy="240" r="6" class="neutral"/>
+<text x="737" y="246" text-anchor="end" font-size="18" class="strong">−0.28</text>
+<text x="22" y="302" text-anchor="start" font-size="18" class="strong">有可用音轨的 SSW60 视频 · 1,847 段</text>
+<line x1="404.00" y1="313" x2="404.00" y2="411" class="grid"/>
+<text x="404" y="433" text-anchor="middle" font-size="15" class="muted">−3</text>
+<line x1="530.00" y1="313" x2="530.00" y2="411" class="link"/>
+<text x="530" y="433" text-anchor="middle" font-size="15" class="muted">0</text>
+<line x1="656.00" y1="313" x2="656.00" y2="411" class="grid"/>
+<text x="656" y="433" text-anchor="middle" font-size="15" class="muted">+3</text>
+<text x="22" y="335" text-anchor="start" font-size="18" class="ink">拼接</text>
+<text x="237" y="335" text-anchor="end" font-size="18" class="ink">90.63%</text>
+<text x="353" y="335" text-anchor="end" font-size="18" class="ink">89.66%</text>
+<line x1="439.04" y1="329" x2="534.55" y2="329" class="link"/>
+<line x1="439.04" y1="325" x2="439.04" y2="333" class="link"/>
+<line x1="534.55" y1="325" x2="534.55" y2="333" class="link"/>
+<circle cx="489.07" cy="329" r="6" class="neutral"/>
+<text x="737" y="335" text-anchor="end" font-size="18" class="strong">−0.97</text>
+<text x="22" y="370" text-anchor="start" font-size="18" class="ink">加权求和</text>
+<text x="237" y="370" text-anchor="end" font-size="18" class="ink">89.12%</text>
+<text x="353" y="370" text-anchor="end" font-size="18" class="ink">90.63%</text>
+<line x1="548.18" y1="364" x2="641.43" y2="364" class="whisker"/>
+<line x1="548.18" y1="360" x2="548.18" y2="368" class="whisker"/>
+<line x1="641.43" y1="360" x2="641.43" y2="368" class="whisker"/>
+<circle cx="593.67" cy="364" r="6" class="after"/>
+<text x="737" y="370" text-anchor="end" font-size="18" class="strong gain">+1.52</text>
+<text x="22" y="405" text-anchor="start" font-size="18" class="ink">双向交叉注意力</text>
+<text x="237" y="405" text-anchor="end" font-size="18" class="ink">88.41%</text>
+<text x="353" y="405" text-anchor="end" font-size="18" class="ink">88.68%</text>
+<line x1="486.79" y1="399" x2="595.91" y2="399" class="link"/>
+<line x1="486.79" y1="395" x2="486.79" y2="403" class="link"/>
+<line x1="595.91" y1="395" x2="595.91" y2="403" class="link"/>
+<circle cx="541.37" cy="399" r="6" class="neutral"/>
+<text x="737" y="405" text-anchor="end" font-size="18" class="strong">+0.27</text>
+<line x1="22.00" y1="450" x2="738.00" y2="450" class="grid"/>
+<text x="22" y="478" text-anchor="start" font-size="16" class="muted">点：准确率差值；线：95% 置信区间。</text>
+</svg>

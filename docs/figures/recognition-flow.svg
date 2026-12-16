@@ -1,63 +1,140 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="418" viewBox="0 0 760 418" role="img" aria-labelledby="title desc">
-  <title id="title">BirdAudioVision 的两路识别流程</title>
-  <desc id="desc">鸟类照片由 BioCLIP 2 编码，鸟鸣录音由 BirdNET 3.0 编码。两路向量投影与融合，任一路缺失时可回退，最终输出候选学名和闭集分类置信度。</desc>
-  <style>
-    text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; text-anchor: middle }
-    .label { fill: #17243b; font-size: 28px; font-weight: 650 }
-    .detail { fill: #43536c; font-size: 25px }
-    .panel { fill: #f7f9fc; stroke: #dee6f0 }
-    .visual { fill: #eaf1fc; stroke: #b0c6ed }
-    .audio { fill: #e8f5f2; stroke: #a1d4ca }
-    .shared { fill: #f0eef9; stroke: #c9bee8 }
-    .result { fill: #fff; stroke: #cbd6e7 }
-    @media (prefers-color-scheme: dark) {
-      .label { fill: #edf3ff }
-      .detail { fill: #c2d1e7 }
-      .panel { fill: #0f1827; stroke: #33415a }
-      .visual { fill: #172b4a; stroke: #536f9c }
-      .audio { fill: #12322f; stroke: #3e7b74 }
-      .shared { fill: #282342; stroke: #76699a }
-      .result { fill: #202b3e; stroke: #586781 }
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="737" viewBox="0 0 1200 737" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">BirdAudioVision 模型架构与两种训练方案</title>
+  <desc id="desc">上图从左到右：照片或按标注时间截取的视频静帧经冻结的 BioCLIP 2 编码为 768 维；录音或同段视频的音轨经冻结的 BirdNET 编码，汇总 3 秒窗口得到 1280 维。两路分别经两层 MLP 投影并归一化至 128 维。每个模型采用拼接、加权求和或双向交叉注意力中的一种。分类头接收融合特征与输入可用标记，输出 60 类得分，校准后给出候选学名与概率。下图：随机初始化融合直接用随机投影权重训练分类；对比对齐融合先在配对的图像和音频特征上用双向多正样本 InfoNCE 仅训练投影层，再载入对齐权重。两个方案各自使用交叉熵监督分类，更新投影、融合模块和分类头。</desc>
   <defs>
-    <marker id="blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" viewBox="0 0 8 6">
-      <path d="M 0 0 L 8 3 L 0 6 Z" fill="#6084c4"/>
+    <linearGradient id="navy" x2="1" y2=".2" gradientUnits="objectBoundingBox">
+      <stop stop-color="#142e50"/><stop offset="1" stop-color="#244c77"/>
+    </linearGradient>
+    <linearGradient id="blue"><stop stop-color="#e5f1fe"/><stop offset="1" stop-color="#c6defa"/></linearGradient>
+    <linearGradient id="green"><stop stop-color="#e4f4eb"/><stop offset="1" stop-color="#c8e8d6"/></linearGradient>
+    <linearGradient id="violet" x2="0" y2="1"><stop stop-color="#f1eefd"/><stop offset="1" stop-color="#ded8f6"/></linearGradient>
+    <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#eff5ff"/><stop offset="1" stop-color="#dce8fb"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3.5L1 8" fill="none" stroke="#263a52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" viewBox="0 0 8 6">
-      <path d="M 0 0 L 8 3 L 0 6 Z" fill="#4a9b8c"/>
-    </marker>
-    <marker id="purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" viewBox="0 0 8 6">
-      <path d="M 0 0 L 8 3 L 0 6 Z" fill="#8d7bb7"/>
-    </marker>
+    <!-- Each group of bars represents a single feature vector, not a token sequence. -->
+    <g id="vector" stroke-width="1.5">
+      <rect width="8" height="42" rx="1.7"/><rect x="12" width="8" height="42" rx="1.7"/>
+      <rect x="24" width="8" height="42" rx="1.7"/><rect x="36" width="8" height="42" rx="1.7"/>
+    </g>
   </defs>
-  <rect class="panel" x="1" y="1" width="758" height="416" rx="18"/>
-  <g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 220 100 V 116" stroke="#6084c4" marker-end="url(#blue)"/>
-    <path d="M 540 100 V 116" stroke="#4a9b8c" marker-end="url(#teal)"/>
-    <path d="M 220 198 V 210 Q 220 224 234 224 H 316 Q 330 224 330 242" stroke="#6084c4" marker-end="url(#blue)"/>
-    <path d="M 540 198 V 210 Q 540 224 526 224 H 444 Q 430 224 430 242" stroke="#4a9b8c" marker-end="url(#teal)"/>
-    <path d="M 380 315 V 335" stroke="#8d7bb7" marker-end="url(#purple)"/>
+  <style>
+    text{font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',Arial,sans-serif;fill:#162a40}
+    .title{font-size:33px;font-weight:700;fill:white}.panel{font-size:23px;font-weight:700}.letter{font:italic 700 26px Georgia,'Times New Roman',serif;fill:#314e77}
+    .head{font-size:22px;font-weight:700}.body{font-size:19px}.sub{font-size:17px;fill:#41566d}.dim{font:bold 19px Georgia,'Times New Roman',serif}
+    .center{text-anchor:middle}.end{text-anchor:end}.rule{stroke:#cdd7e2;stroke-width:1.2}
+    .arrow,.join{fill:none;stroke:#263a52;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.arrow{marker-end:url(#arrow)}
+    .vis{fill:url(#blue);stroke:#668fc4}.aud{fill:url(#green);stroke:#619b82}.proj{fill:url(#violet);stroke:#9380bf}
+    .fuse{fill:url(#ice);stroke:#587cb7}.plain{fill:#fff;stroke:#9cabbc}.box{stroke-width:1.6}
+  </style>
+  <!-- The opaque paper surface keeps all tensor and module colours stable in print and in dark viewers. -->
+  <rect width="1200" height="737" fill="#fff"/>
+  <rect x="281" y="12" width="638" height="58" rx="14" fill="url(#navy)"/>
+  <text class="title center" x="600" y="52">BirdAudioVision 声画识别模型架构</text>
+
+  <!-- (a) Inference. Two separate projection networks feed the same selected fusion operator. -->
+  <g id="inference">
+    <text class="letter" x="24" y="110">(a)</text><text class="panel" x="67" y="109">鸟种识别</text>
+    <path class="rule" d="M180 101H1176"/>
+    <!-- Visual input: original vector illustration of a perched bird. -->
+    <rect x="20" y="147" width="130" height="119" rx="7" fill="#f1f7ff" stroke="#8baad1" class="box"/>
+    <text class="head center" x="85" y="174">图像输入</text>
+    <g transform="translate(47 182)" aria-hidden="true">
+      <rect width="76" height="49" rx="3" fill="#deedf9"/>
+      <path d="m0 45 17-10 12 5 17-7 17 4 13-7v19H0z" fill="#b8d0d9"/>
+      <path d="m10 45 56-9m-24 1 1-8m5 8 2-8" fill="none" stroke="#476478" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="m12 36 12-13c4-6 10-8 16-7 2-8 8-12 14-10 5 1 7 5 7 9l8 2-9 3c-2 10-10 16-23 14l-8-2-13 7 4-6z" fill="#2a536c"/>
+      <path d="M29 26q11-9 21-7-4 8-17 10z" fill="#5d8aa1"/><circle cx="55" cy="12" r="1.6" fill="#fff"/>
+    </g>
+    <text class="sub center" x="85" y="253">照片 / 静帧</text>
+    <!-- Acoustic input: illustrative time-domain waveform. -->
+    <rect x="20" y="288" width="130" height="119" rx="7" fill="#f1f8f4" stroke="#8db7a0" class="box"/>
+    <text class="head center" x="85" y="315">声音输入</text>
+    <g transform="translate(39 327)" aria-hidden="true">
+      <rect width="92" height="43" rx="3" fill="#dfefe6"/>
+      <path d="M3 22h86" stroke="#a4c9b4"/>
+      <path d="M5 22h5l3-4 3 8 3-17 3 23 3-12 3 5 4-8 3 13 3-23 3 30 3-19 3 7 4-14 3 21 3-17 3 8 4-3 3 8 3-13 3 10 3-3h5" fill="none" stroke="#2d7858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text class="sub center" x="85" y="394">录音 / 音轨</text>
+
+    <path class="arrow" d="M152 206h29"/><path class="arrow" d="M152 347h29"/>
+    <path class="vis box" d="M194 148l152 23q4 1 4 5v60q0 4-4 5l-152 23q-5 1-5-5V153q0-6 5-5Z"/>
+    <path class="aud box" d="M194 289l152 23q4 1 4 5v60q0 4-4 5l-152 23q-5 1-5-5V294q0-6 5-5Z"/>
+    <g class="center">
+      <text class="head" x="268" y="192">BioCLIP 2</text><text class="body" x="268" y="218">ViT-L/14</text><text class="sub" x="268" y="243">冻结</text>
+      <text class="head" x="268" y="333">BirdNET 3.0.1</text><text class="body" x="268" y="359">EfficientNet</text><text class="sub" x="268" y="384">冻结</text>
+    </g>
+    <path class="arrow" d="M354 206h27"/><path class="arrow" d="M354 347h27"/>
+    <use href="#vector" x="391" y="185" fill="#a7d0f4" stroke="#4687be"/>
+    <use href="#vector" x="391" y="326" fill="#a4d8ba" stroke="#4f986d"/>
+    <g class="center">
+      <text class="sub" x="413" y="166">视觉特征</text><text class="dim" x="413" y="252">768 维</text>
+      <text class="sub" x="413" y="307">声学特征</text><text class="dim" x="413" y="393">1,280 维</text>
+    </g>
+    <path class="arrow" d="M443 206h30"/><path class="arrow" d="M443 347h30"/>
+    <rect class="proj box" x="481" y="161" width="145" height="90" rx="7"/>
+    <rect class="proj box" x="481" y="302" width="145" height="90" rx="7"/>
+    <g class="center">
+      <text class="head" x="553" y="191">视觉投影层</text><text class="body" x="553" y="217">两层 MLP</text><text class="sub" x="553" y="241">L2 归一化</text>
+      <text class="head" x="553" y="332">声音投影层</text><text class="body" x="553" y="358">两层 MLP</text><text class="sub" x="553" y="382">L2 归一化</text>
+    </g>
+    <path class="arrow" d="M630 206h24"/><path class="arrow" d="M630 347h24"/>
+    <use href="#vector" x="663" y="185" fill="#f9d48f" stroke="#bc8e3e"/>
+    <use href="#vector" x="663" y="326" fill="#9edac2" stroke="#478f74"/>
+    <g class="center">
+      <text class="sub" x="685" y="166">视觉表示</text><text class="dim" x="685" y="252">128 维</text>
+      <text class="sub" x="685" y="307">声音表示</text><text class="dim" x="685" y="393">128 维</text>
+    </g>
+    <path class="arrow" d="M715 206h25q6 0 6 6v36q0 6 6 6h23"/>
+    <path class="arrow" d="M715 347h25q6 0 6-6v-36q0-6 6-6h23"/>
+    <rect class="fuse box" x="783" y="190" width="164" height="174" rx="8"/>
+    <g class="center">
+      <text class="head" x="865" y="221">声画融合</text>
+      <text class="sub" x="865" y="246">每个模型固定一种</text>
+      <g id="fusion-options">
+        <g><rect class="plain" x="791" y="255" width="148" height="29" rx="4"/><text class="body" x="865" y="276">拼接</text></g>
+        <g><rect class="plain" x="791" y="290" width="148" height="29" rx="4"/><text class="body" x="865" y="311">加权求和</text></g>
+        <g><rect class="plain" x="791" y="325" width="148" height="29" rx="4"/><text class="body" x="865" y="346">双向交叉注意力</text></g>
+      </g>
+    </g>
+    <path class="arrow" d="M952 277h34"/>
+    <rect class="proj box" x="994" y="237" width="182" height="80" rx="7"/>
+    <text class="head center" x="1085" y="268">分类头 MLP</text>
+    <text class="body center" x="1085" y="298">60 类得分</text>
+    <path class="arrow" d="M1085 321v32"/><text class="sub" x="1099" y="343">校准</text>
+    <rect x="994" y="360" width="182" height="46" rx="5" class="plain box"/>
+    <text class="body center" x="1085" y="390">候选学名与概率</text>
   </g>
-  <rect class="visual" x="94" y="24" width="252" height="76" rx="11"/>
-  <rect class="audio" x="414" y="24" width="252" height="76" rx="11"/>
-  <rect class="visual" x="94" y="121" width="252" height="77" rx="11"/>
-  <rect class="audio" x="414" y="121" width="252" height="77" rx="11"/>
-  <rect class="shared" x="229" y="246" width="302" height="69" rx="11"/>
-  <rect class="result" x="229" y="340" width="302" height="51" rx="11"/>
-  <g class="label">
-    <text x="220" y="55">鸟类照片</text>
-    <text x="540" y="55">鸟鸣录音</text>
-    <text x="220" y="153">BioCLIP 2</text>
-    <text x="540" y="153">BirdNET 3.0</text>
-    <text x="380" y="275">特征投影与融合</text>
-    <text x="380" y="375">候选学名与置信度</text>
+
+  <!-- (b) Alternative ways of setting the projection weights, not two consecutive operators. -->
+  <g id="training">
+    <text class="letter" x="24" y="456">(b)</text><text class="panel" x="68" y="455">投影层的两种训练起点</text>
+    <path class="rule" d="M338 447H1176"/>
+    <rect class="proj box" x="20" y="484" width="186" height="60" rx="6"/>
+    <text class="head center" x="113" y="522">随机初始化融合</text>
+    <rect class="proj box" x="20" y="583" width="186" height="60" rx="6"/>
+    <text class="head center" x="113" y="621">对比对齐融合</text>
+    <path class="arrow" d="M211 514h26"/><path class="arrow" d="M211 613h26"/>
+    <rect class="plain box" x="245" y="484" width="221" height="60" rx="5"/>
+    <text class="body center" x="355" y="521">随机生成投影权重</text>
+    <rect class="plain box" x="245" y="582" width="221" height="62" rx="5"/>
+    <text class="body center" x="355" y="608">配对的图像与声音特征</text>
+    <text class="sub center" x="355" y="633">按鸟种标记正样本</text>
+    <path class="arrow" d="M471 613h32"/>
+    <rect x="511" y="569" width="219" height="87" rx="6" fill="#fff3d8" stroke="#bd9752" class="box"/>
+    <text class="head center" x="621" y="598">双向对比学习</text>
+    <text class="sub center" x="621" y="624">InfoNCE · 只训练投影层</text>
+    <text class="sub center" x="621" y="646">图找音 / 音找图</text>
+
+    <path class="arrow" d="M471 514h314q6 0 6 6v18q0 6 6 6h80"/>
+    <text class="sub center" x="626" y="501">直接使用随机权重</text>
+    <path class="arrow" d="M735 613h50q6 0 6-6v-15q0-6 6-6h80"/>
+    <text class="sub center" x="804" y="648">载入对齐权重</text>
+    <rect class="fuse box" x="885" y="507" width="291" height="118" rx="7"/>
+    <text class="head center" x="1030" y="542">各自训练鸟种分类器</text>
+    <text class="body center" x="1030" y="572">鸟种标签 · 交叉熵</text>
+    <text class="sub center" x="1030" y="602">更新投影、融合模块和分类头</text>
   </g>
-  <g class="detail">
-    <text x="220" y="86">外形 · 羽色 · 花纹</text>
-    <text x="540" y="86">频率 · 节奏 · 音色</text>
-    <text x="220" y="183">768 维视觉向量</text>
-    <text x="540" y="183">1280 维声学向量</text>
-    <text x="380" y="305">只给一路也能预测</text>
-  </g>
+  <rect x="20" y="686" width="1156" height="36" rx="6" fill="#eaf1fa"/>
+  <text class="body center" x="598" y="711">每种训练起点分别训练上图的三种融合结构；主结果报告各自在验证集上选出的模型。</text>
 </svg>

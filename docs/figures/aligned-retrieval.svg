@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="224" viewBox="0 0 760 224" role="img" aria-labelledby="title desc">
+<title id="title">跨模态检索：第一条结果的命中率（双向平均）</title><desc id="desc">空心：随机投影　实心：同物种对比学习后；独立媒体 · 同种：1.25 / 90.56；视频 · 同种：1.71 / 53.95；视频 · 同片段：0.11 / 1.92</desc>
+<style>
+    :root{--bg:#f8fafc;--ink:#13263a;--axis:#455b6d;--grid:#d3dfe9;--mark:#126657;--loss:#a5402b;--soft:#8197ad}
+    @media(prefers-color-scheme:dark){:root{--bg:#13212e;--ink:#eef5fa;--axis:#c1d0db;--grid:#405463;--mark:#85d8c6;--loss:#ffad98;--soft:#8199ad}}
+    text{fill:var(--ink);font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}
+    .bg{fill:var(--bg);stroke:var(--grid)}.grid{stroke:var(--grid)}.link{stroke:var(--axis);stroke-width:1.5}
+    .muted{fill:var(--axis)}.strong{font-weight:700}.before{fill:var(--bg);stroke:var(--axis);stroke-width:2}
+    .after,.gain{fill:var(--mark)}.loss{fill:var(--loss)}.neutral{fill:var(--axis)}.reference{fill:var(--soft)}
+    .whisker{stroke:var(--mark);stroke-width:2}.split{stroke:var(--bg);stroke-width:2}</style><rect x=".5" y=".5" width="759" height="223" rx="15" class="bg"/>
+<text x="22" y="37" text-anchor="start" font-size="25" class="strong">跨模态检索：第一条结果的命中率（双向平均）</text>
+<text x="22" y="67" text-anchor="start" font-size="18" class="muted">空心：随机投影　实心：同物种对比学习后</text>
+<text x="738" y="67" text-anchor="end" font-size="18" class="muted">数值（%）</text>
+<line x1="190.00" y1="79" x2="190.00" y2="184" class="grid"/>
+<text x="190.0" y="209" text-anchor="middle" font-size="16" class="muted">0</text>
+<line x1="273.75" y1="79" x2="273.75" y2="184" class="grid"/>
+<text x="273.75" y="209" text-anchor="middle" font-size="16" class="muted">25</text>
+<line x1="357.50" y1="79" x2="357.50" y2="184" class="grid"/>
+<text x="357.5" y="209" text-anchor="middle" font-size="16" class="muted">50</text>
+<line x1="441.25" y1="79" x2="441.25" y2="184" class="grid"/>
+<text x="441.25" y="209" text-anchor="middle" font-size="16" class="muted">75</text>
+<line x1="525.00" y1="79" x2="525.00" y2="184" class="grid"/>
+<text x="525.0" y="209" text-anchor="middle" font-size="16" class="muted">100</text>
+<text x="22" y="100" text-anchor="start" font-size="18" class="ink">独立媒体 · 同种</text>
+<line x1="194.19" y1="94" x2="493.36" y2="94" class="link"/>
+<circle cx="194.19" cy="94" r="6" class="before"/>
+<circle cx="493.36" cy="94" r="6" class="after"/>
+<text x="738" y="100" text-anchor="end" font-size="18" class="strong">1.25 / 90.56</text>
+<text x="22" y="139" text-anchor="start" font-size="18" class="ink">视频 · 同种</text>
+<line x1="195.71" y1="133" x2="370.74" y2="133" class="link"/>
+<circle cx="195.71" cy="133" r="6" class="before"/>
+<circle cx="370.74" cy="133" r="6" class="after"/>
+<text x="738" y="139" text-anchor="end" font-size="18" class="strong">1.71 / 53.95</text>
+<text x="22" y="178" text-anchor="start" font-size="18" class="ink">视频 · 同片段</text>
+<line x1="190.36" y1="172" x2="196.44" y2="172" class="link"/>
+<circle cx="190.36" cy="172" r="6" class="before"/>
+<circle cx="196.44" cy="172" r="6" class="after"/>
+<text x="738" y="178" text-anchor="end" font-size="18" class="strong">0.11 / 1.92</text>
+</svg>
