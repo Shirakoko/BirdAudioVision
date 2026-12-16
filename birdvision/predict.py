@@ -8,6 +8,7 @@ import numpy as np
 import torch
 from scipy.special import softmax
 
+from . import gate
 from .encode import AudioEncoder, ImageEncoder, checked_features
 from .fusion import FusionNet, modality_divergence, mode_mask, scores_for_modes
 from .manifest import sha_file
@@ -55,8 +56,12 @@ def classify(model, stored, image=None, audio=None, top_k=5, consistency_thresho
     warning = None
     temperatures = stored["temperature"]
     used = mode
+    learned = policy is not None and policy.get("method") == gate.METHOD
     if mode == "both" and (consistency_threshold is not None or policy is not None):
-        scores = scores_for_modes(model, xs["image"], xs["audio"])
+        if learned:
+            inputs, scores = gate.gate_inputs(model, xs["image"], xs["audio"], temperatures)
+        else:
+            scores = scores_for_modes(model, xs["image"], xs["audio"])
         if consistency_threshold is not None:
             divergence = float(modality_divergence(scores, temperatures)[0])
             warning = {"status": "review_modalities" if divergence > consistency_threshold else
@@ -64,7 +69,10 @@ def classify(model, stored, image=None, audio=None, top_k=5, consistency_thresho
                        "js_nats": divergence, "threshold": consistency_threshold,
                        "image_top1": stored["names"][int(scores["image_only"][0].argmax())],
                        "audio_top1": stored["names"][int(scores["audio_only"][0].argmax())]}
-        if policy is not None:
+        if learned:
+            batch, alpha = gate.mix(inputs, policy)
+            probs, used = batch[0], "learned_mixture"
+        elif policy is not None:
             batch, fallback = route(scores, temperatures, policy["js_cutoff"])
             probs = batch[0]
             used = "image_only" if fallback[0] else mode
@@ -83,6 +91,8 @@ def classify(model, stored, image=None, audio=None, top_k=5, consistency_thresho
         result["input_consistency"] = warning
     if policy is not None:
         result["decision"] = {"used": used}
+        if learned and mode == "both":
+            result["decision"].update(method=gate.METHOD, fusion_weight=float(alpha[0]))
     return result
 
 
@@ -97,7 +107,7 @@ def main():
     parser.add_argument("--consistency-report", type=Path,
                         help="Optional calibrated conflict report for this exact checkpoint")
     parser.add_argument("--reliability-report", type=Path,
-                        help="Use the calibrated image fallback on conflicting paired inputs")
+                        help="Apply the checkpoint's JS fallback or learned image/fusion gate")
     args = parser.parse_args()
     if args.image is None and args.audio is None:
         parser.error("Supply --image, --audio, or both")

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="532" viewBox="0 0 1120 532" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">两条测试片段中门控前后的第一候选</title>
+  <desc id="desc">片段 330551241：门控纠正了被音频带偏的预测；片段 408207：门控增加图像权重后将正确的融合预测改错。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
+      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .loss{stroke:#8e5a9e;stroke-dasharray:6 5;marker-end:url(#aux)}.rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+      .species{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:23px}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <marker id="aux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8e5a9e"/></marker>
+  </defs>
+  <rect width="1120" height="532" fill="#fff" rx="12"/>
+  <text x="24" y="38" class="head left">门控如何改变第一候选</text>
+  <text x="844" y="38" class="small">种子 42　·　学名右侧为该候选的预测概率</text>
+  <path class="rule" d="M22 58H1098M560 82V516"/>
+  <text x="30" y="105" class="head left green">纠正错误</text>
+  <text x="422" y="104" class="small">片段 330551241</text>
+  <text x="30" y="151" class="label left">标注物种</text>
+  <text x="345" y="151" class="species">Lophodytes cucullatus</text>
+  <path class="rule" d="M30 174h510"/>
+  <text x="30" y="215" class="label left">仅图像</text>
+  <text x="272" y="215" class="species">L. cucullatus</text>
+  <text x="489" y="215" class="label">98.93%</text>
+  <text x="30" y="265" class="label left">仅音频</text>
+  <text x="272" y="265" class="species">Zonotrichia albicollis</text>
+  <text x="489" y="265" class="label">96.34%</text>
+  <text x="30" y="315" class="label left">联合预测</text>
+  <text x="272" y="315" class="species">Z. albicollis</text>
+  <text x="489" y="315" class="label">81.57%</text>
+  <rect x="30" y="349" width="510" height="16" rx="5" class="img" stroke-width="1.7"/>
+  <rect x="30" y="349" width="206" height="16" rx="5" class="op" stroke-width="1.7"/>
+  <text x="30" y="399" class="label left purple">联合权重 40.37%</text>
+  <text x="350" y="399" class="label left blue">图像权重 59.63%</text>
+  <rect x="30" y="424" width="510" height="76" rx="10" class="audio" stroke-width="1.7"/>
+  <text x="47" y="470" class="left label green">门控结果</text>
+  <text x="271" y="470" class="species">L. cucullatus</text>
+  <text x="482" y="470" class="label green">65.84%</text>
+  <text x="580" y="105" class="head left warm">引入错误</text>
+  <text x="972" y="104" class="small">片段 408207</text>
+  <text x="580" y="151" class="label left">标注物种</text>
+  <text x="895" y="151" class="species">Accipiter striatus</text>
+  <path class="rule" d="M580 174h510"/>
+  <text x="580" y="215" class="label left">仅图像</text>
+  <text x="822" y="215" class="species">Accipiter cooperii</text>
+  <text x="1039" y="215" class="label">74.88%</text>
+  <text x="580" y="265" class="label left">仅音频</text>
+  <text x="822" y="265" class="species">Passerella iliaca</text>
+  <text x="1039" y="265" class="label">41.15%</text>
+  <text x="580" y="315" class="label left">联合预测</text>
+  <text x="822" y="315" class="species">A. striatus</text>
+  <text x="1039" y="315" class="label">43.41%</text>
+  <rect x="580" y="349" width="510" height="16" rx="5" class="img" stroke-width="1.7"/>
+  <rect x="580" y="349" width="178" height="16" rx="5" class="op" stroke-width="1.7"/>
+  <text x="580" y="399" class="label left purple">联合权重 34.91%</text>
+  <text x="900" y="399" class="label left blue">图像权重 65.09%</text>
+  <rect x="580" y="424" width="510" height="76" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="597" y="470" class="left label warm">门控结果</text>
+  <text x="821" y="470" class="species">A. cooperii</text>
+  <text x="1032" y="470" class="label warm">62.62%</text>
+</svg>

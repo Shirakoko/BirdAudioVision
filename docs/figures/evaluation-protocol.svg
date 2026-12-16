@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="501" viewBox="0 0 1120 501" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">SSW60 的训练、验证与两种评测口径</title>
+  <desc id="desc">训练集 2,766 段，验证集 696 段。官方测试集的 1,938 段全部计入分类，只有声画齐全的 1,847 段用于双向检索。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
+      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .loss{stroke:#8e5a9e;stroke-dasharray:6 5;marker-end:url(#aux)}.rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <marker id="aux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8e5a9e"/></marker>
+  </defs>
+  <rect width="1120" height="501" fill="#fff" rx="12"/>
+  <text x="24" y="38" class="head left">SSW60 视频如何划分与计分</text>
+  <text x="872" y="38" class="small">60 个鸟种　·　5,400 段视频　·　保留官方测试集</text>
+  <path class="rule" d="M22 57H1098"/>
+  <rect x="26" y="90" width="320" height="126" rx="10" class="img" stroke-width="1.7"/>
+  <text x="186" y="123" class="head blue">训练 · 2,766 段</text>
+  <text x="186" y="158" class="label">声画齐全 2,607　仅画面 159</text>
+  <text x="186" y="193" class="small">训练分类器，生成门控折外预测</text>
+  <rect x="400" y="90" width="320" height="126" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="560" y="123" class="head warm">验证 · 696 段</text>
+  <text x="560" y="158" class="label">声画齐全 653　仅画面 43</text>
+  <text x="560" y="193" class="small">选检查点、校准概率、选 JS 阈值</text>
+  <rect x="774" y="90" width="320" height="126" rx="10" class="audio" stroke-width="1.7"/>
+  <text x="934" y="123" class="head green">官方测试 · 1,938 段</text>
+  <text x="934" y="158" class="label">声画齐全 1,847　仅画面 91</text>
+  <text x="934" y="193" class="small">锁定模型与策略后，按片段评测</text>
+  <path class="line" d="M346 153H397"/>
+  <path class="line" d="M720 153H771"/>
+  <path class="line" d="M934 217V244H278V270"/>
+  <path class="line" d="M934 244H842V270"/>
+  <rect x="26" y="273" width="504" height="135" rx="10" class="img" stroke-width="1.7"/>
+  <rect x="590" y="273" width="504" height="135" rx="10" class="op" stroke-width="1.7"/>
+  <text x="278" y="308" class="head blue">鸟种分类 · 全部 1,938 段</text>
+  <text x="842" y="308" class="head purple">同物种检索 · 有声画的 1,847 段</text>
+  <text x="278" y="346" class="label">每段视频只计一次，缺音轨时只用画面</text>
+  <text x="842" y="346" class="label">图像检索音频、音频检索图像，分别排序</text>
+  <text x="278" y="383" class="label blue">Top-1：第一候选与标注物种一致的比例</text>
+  <text x="842" y="383" class="label purple">Recall@K：前 K 名中有同种结果的查询占比</text>
+  <path class="rule" d="M22 437H1098"/>
+  <text x="560" y="472" class="label">每个种子单独评测，再对 42、43、44 三次结果取平均。三次使用同一批测试视频。</text>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="445" viewBox="0 0 1120 445" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">五折交叉拟合与正式评测</title>
+  <desc id="desc">训练集按来源分成五折。每轮用四折训练和校准，用剩余一折产生未参与拟合的预测，合并后以鸟种标签训练门控。正式推理不需要运行五个折内模型。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
+      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .loss{stroke:#8e5a9e;stroke-dasharray:6 5;marker-end:url(#aux)}.rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <marker id="aux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8e5a9e"/></marker>
+    <g id="snow" stroke="#245895" fill="none" stroke-width="1.8" stroke-linecap="round">
+      <path id="arm" d="M0 -12V12M-4 -9L0 -5L4 -9M-4 9L0 5L4 9"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/>
+    </g>
+    <g id="fire"><path fill="#cf5725" d="M0 -14C2 -6 -8 -7 -5 2Q-9 1 -8 -4C-16 8 -5 13 0 13C10 13 14 4 7 -5Q7 -1 4 0Q6 -7 0 -14Z"/><path fill="#ffcb5d" d="M1 -2C1 4 -6 4 -4 9Q0 15 4 9Q7 5 1 -2"/></g>
+  </defs>
+  <rect width="1120" height="445" fill="#fff" rx="12"/>
+  <text x="25" y="39" class="head left">仅用训练集拟合门控</text>
+  <text x="852" y="39" class="small">验证集与官方测试集均不进入下面的五折划分</text>
+  <path class="rule" d="M22 58H1098"/>
+  <text x="228" y="96" class="label">2,766 段训练视频 · 按来源分组</text>
+  <text x="70" y="139" class="small">第 1 轮</text>
+  <rect x="125" y="114" width="53" height="37" rx="4" class="fit" stroke-width="1.7"/>
+  <text x="151" y="139" class="small warm">留出</text>
+  <rect x="185" y="114" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="211" y="139" class="small blue">开发</text>
+  <rect x="245" y="114" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="271" y="139" class="small blue">开发</text>
+  <rect x="305" y="114" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="331" y="139" class="small blue">开发</text>
+  <rect x="365" y="114" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="391" y="139" class="small blue">开发</text>
+  <text x="70" y="183" class="small">第 2 轮</text>
+  <rect x="125" y="158" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="151" y="183" class="small blue">开发</text>
+  <rect x="185" y="158" width="53" height="37" rx="4" class="fit" stroke-width="1.7"/>
+  <text x="211" y="183" class="small warm">留出</text>
+  <rect x="245" y="158" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="271" y="183" class="small blue">开发</text>
+  <rect x="305" y="158" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="331" y="183" class="small blue">开发</text>
+  <rect x="365" y="158" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="391" y="183" class="small blue">开发</text>
+  <text x="70" y="227" class="small">第 3 轮</text>
+  <rect x="125" y="202" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="151" y="227" class="small blue">开发</text>
+  <rect x="185" y="202" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="211" y="227" class="small blue">开发</text>
+  <rect x="245" y="202" width="53" height="37" rx="4" class="fit" stroke-width="1.7"/>
+  <text x="271" y="227" class="small warm">留出</text>
+  <rect x="305" y="202" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="331" y="227" class="small blue">开发</text>
+  <rect x="365" y="202" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="391" y="227" class="small blue">开发</text>
+  <text x="70" y="271" class="small">第 4 轮</text>
+  <rect x="125" y="246" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="151" y="271" class="small blue">开发</text>
+  <rect x="185" y="246" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="211" y="271" class="small blue">开发</text>
+  <rect x="245" y="246" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="271" y="271" class="small blue">开发</text>
+  <rect x="305" y="246" width="53" height="37" rx="4" class="fit" stroke-width="1.7"/>
+  <text x="331" y="271" class="small warm">留出</text>
+  <rect x="365" y="246" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="391" y="271" class="small blue">开发</text>
+  <text x="70" y="315" class="small">第 5 轮</text>
+  <rect x="125" y="290" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="151" y="315" class="small blue">开发</text>
+  <rect x="185" y="290" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="211" y="315" class="small blue">开发</text>
+  <rect x="245" y="290" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="271" y="315" class="small blue">开发</text>
+  <rect x="305" y="290" width="53" height="37" rx="4" class="img" stroke-width="1.7"/>
+  <text x="331" y="315" class="small blue">开发</text>
+  <rect x="365" y="290" width="53" height="37" rx="4" class="fit" stroke-width="1.7"/>
+  <text x="391" y="315" class="small warm">留出</text>
+  <path class="line" d="M431 220H466"/>
+  <rect x="469" y="111" width="310" height="94" rx="10" class="img" stroke-width="1.7"/>
+  <text x="624" y="142" class="label blue">其余四折：重新对齐与分类</text>
+  <text x="624" y="173" class="small">内部再划约 20% 选型、校准</text>
+  <path class="line" d="M624 206V236"/>
+  <rect x="469" y="239" width="310" height="94" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="624" y="271" class="label warm">留出一折：仅预测</text>
+  <text x="624" y="304" class="small">记录有声样本的概率与相似度</text>
+  <path class="line" d="M781 285H820"/>
+  <rect x="823" y="111" width="271" height="222" rx="10" class="audio" stroke-width="1.7"/>
+  <text x="959" y="148" class="label green">合并五折预测</text>
+  <text x="959" y="187" class="label">2,607 条有声样本</text>
+  <text x="959" y="215" class="small">每条恰好预测一次</text>
+  <path d="M847 235H1071" stroke="#90b9ae" stroke-width="1.5"/>
+  <text x="959" y="270" class="small">用真实鸟种标签拟合</text>
+  <text x="959" y="306" class="head green">7 个门控参数</text>
+  <path class="rule" d="M22 355H1098"/>
+  <text x="28" y="401" class="head left">正式推理</text>
+  <rect x="179" y="374" width="310" height="48" rx="10" class="img" stroke-width="1.7"/>
+  <text x="334" y="405" class="label blue">用全部训练集训练的分类模型</text>
+  <text x="519" y="407" class="math">+</text>
+  <rect x="550" y="374" width="220" height="48" rx="10" class="audio" stroke-width="1.7"/>
+  <text x="660" y="405" class="label green">折外预测拟合的门控</text>
+  <path class="line" d="M773 398H843"/>
+  <text x="969" y="405" class="label">评估 1,938 段测试视频</text>
+</svg>

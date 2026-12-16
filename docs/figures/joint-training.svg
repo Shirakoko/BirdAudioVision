@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="240" viewBox="0 0 1120 240" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">从声画对齐到门控拟合：各步更新哪些参数</title>
+  <desc id="desc">黄色框只圈出当前步骤更新的模块。第一阶段只训练图像和音频各自的两层投影 MLP，拉近同种鸟的声画向量；第二阶段继续训练这两个 MLP 及共享分类头。最后用五折生成的校准后折外预测单独拟合可靠性门控的六个权重和一个偏置。两个编码器始终冻结。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:600 20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .phase{font-size:24px;font-weight:700}.goal{font-size:19px;font-weight:400;fill:#374f64}
+      .align-goal{font-size:17px}.projection-label{font-size:18px}.projection-type{font-size:15px;font-weight:400;fill:#374f64}
+      .focus{fill:#fff6b5;stroke:#ffcf26;stroke-width:4}
+      .block{stroke-width:1.6;rx:8px}
+      .image{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}
+      .classifier{fill:#fff0db;stroke:#cf8340}.gate{fill:#f2eafb;stroke:#9875b9}
+      .transfer{font-size:18px;fill:#374f64}
+      .arrow{fill:none;stroke:#374f64;stroke-width:2.5;marker-end:url(#arr)}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <g id="projections">
+      <rect class="block image" width="174" height="45"/>
+      <text class="projection-label" x="87" y="19">图像投影</text>
+      <text class="projection-type" x="87" y="37">两层 MLP</text>
+      <rect class="block audio" y="51" width="174" height="45"/>
+      <text class="projection-label" x="87" y="70">音频投影</text>
+      <text class="projection-type" x="87" y="88">两层 MLP</text>
+    </g>
+  </defs>
+  <rect width="1120" height="240" fill="#fff" rx="12"/>
+  <g transform="translate(143 0)">
+    <text class="phase" y="37">1　对齐声画</text>
+    <text class="goal align-goal" y="73">只训练两路 MLP，拉近同种声画</text>
+    <rect class="focus" x="-101" y="96" width="202" height="124" rx="14"/>
+    <use href="#projections" x="-87" y="110"/>
+  </g>
+  <text class="transfer" x="305" y="144">投影权重</text>
+  <path class="arrow" d="M258 161H352"/>
+  <g transform="translate(554 0)">
+    <text class="phase" y="37">2　训练分类器</text>
+    <text class="goal" y="73">预测画面中最可能的鸟种</text>
+    <rect class="focus" x="-187" y="96" width="374" height="124" rx="14"/>
+    <use href="#projections" x="-173" y="110"/>
+    <path d="M13 158H31M22 149V167" fill="none" stroke="#705515" stroke-linecap="round" stroke-width="2.5"/>
+    <rect class="block classifier" x="43" y="110" width="130" height="96"/>
+    <text x="108" y="165">共享分类头</text>
+  </g>
+  <text class="transfer" x="798" y="144">折外预测</text>
+  <path class="arrow" d="M756 161H841"/>
+  <g transform="translate(971 0)">
+    <text class="phase" y="37">3　单独拟合门控</text>
+    <text class="goal" y="73">决定声画联合预测占多大比重</text>
+    <rect class="focus" x="-115" y="96" width="230" height="124" rx="14"/>
+    <rect class="block gate" x="-101" y="110" width="202" height="96"/>
+    <text y="151">可靠性门控</text>
+    <text class="goal" y="183">6 个权重 + 1 个偏置</text>
+  </g>
+</svg>

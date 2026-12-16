@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc">
+  <title id="title">视频识鸟：联合训练与决策层门控</title>
+  <desc id="desc">冻结图像和音频编码器，训练两路投影与共享拼接分类头。对比损失作用于投影，交叉熵作用于分类得分。推理时用三种输入模式分别预测，以单模态分布和向量相似度估计门控权重，再混合图像和融合概率。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#62788f"/></marker>
+    <style>
+      text{font:18px 'Microsoft YaHei','PingFang SC',sans-serif;fill:#182f47;text-anchor:middle}
+      .title{font-size:21px;font-weight:bold;text-anchor:start}
+      .note{font-size:16px;fill:#435d74}
+      .enc{fill:#e3edf8;stroke:#acc5df}
+      .train{fill:#e8e6fb;stroke:#b5aede}
+      .gate{fill:#d9f2eb;stroke:#86c4af}
+      .arrow{fill:none;stroke:#62788f;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="958" height="458" rx="18" fill="#f8fafc" stroke="#cad7e2"/>
+  <text class="title" x="26" y="36">01　训练：对齐两路投影，再联合优化分类与检索</text>
+  <g class="enc">
+    <rect x="26" y="58" width="230" height="60" rx="10"/>
+    <rect x="26" y="134" width="230" height="60" rx="10"/>
+  </g>
+  <text x="141" y="83">单帧 · BioCLIP 2</text><text class="note" x="141" y="106">冻结 · 768 维</text>
+  <text x="141" y="159">音轨 · BirdNET 3</text><text class="note" x="141" y="182">冻结 · 窗口均值 · 1,280 维</text>
+  <path class="arrow" d="M256 88H295"/><path class="arrow" d="M256 164H295"/>
+  <g class="train">
+    <rect x="298" y="58" width="214" height="60" rx="10"/>
+    <rect x="298" y="134" width="214" height="60" rx="10"/>
+    <rect x="585" y="73" width="178" height="106" rx="10"/>
+  </g>
+  <text x="405" y="94">图像投影 · 128 维</text><text x="405" y="170">音频投影 · 128 维</text>
+  <path class="arrow" d="M512 88H548V108H582"/><path class="arrow" d="M512 164H548V144H582"/>
+  <text x="674" y="107">掩码与特征拼接</text><text x="674" y="135">共享分类头</text><text class="note" x="674" y="160">60 类得分</text>
+  <path class="arrow" d="M763 126H802"/>
+  <text x="866" y="119">交叉熵</text><text class="note" x="866" y="145">鸟种标签</text>
+  <text class="note" x="405" y="220">双向多正样本 InfoNCE · 仅真实配对</text>
+  <path d="M26 241H934" stroke="#cad7e2"/>
+  <text class="title" x="26" y="278">02　推理：复用同一分类模型，按样本调整融合概率的权重</text>
+  <rect class="enc" x="26" y="300" width="230" height="100" rx="10"/>
+  <text x="141" y="332">三种输入模式</text><text x="141" y="360">图像 / 音频 / 声画</text>
+  <text class="note" x="141" y="384">分别做温度校准</text>
+  <path class="arrow" d="M256 350H295"/>
+  <rect class="gate" x="298" y="300" width="280" height="100" rx="10"/>
+  <text x="438" y="332">Sigmoid 门控</text><text class="note" x="438" y="360">单路置信度与熵、JS 散度</text>
+  <text class="note" x="438" y="384">两路投影的余弦相似度</text>
+  <path class="arrow" d="M578 350H644"/><text x="611" y="337">α</text>
+  <rect class="gate" x="647" y="300" width="287" height="100" rx="10"/>
+  <text x="790" y="333">输出鸟种概率</text><text x="790" y="370">α × 融合 + (1 − α) × 图像</text>
+  <text class="note" x="480" y="434">门控单独用训练集折外预测拟合。只有一路输入时，直接使用对应的单路预测。</text>
+</svg>

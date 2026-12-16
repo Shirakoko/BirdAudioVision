@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="278" viewBox="0 0 1120 278" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">三种推理策略如何确定联合预测的权重</title>
+  <desc id="desc">固定融合始终使用联合预测，JS 阈值回退在两路预测分歧超过阈值时只使用图像，学习门控根据六项特征的线性得分连续调整权重。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1120" height="278" fill="#fff" rx="12"/>
+  <text x="24" y="38" class="head left">三种推理策略如何确定权重 α</text>
+  <text x="838" y="37" class="small">纵轴：联合预测权重 α　·　0 只用图像，1 使用声画联合预测</text>
+  <path class="rule" d="M22 57H1098"/>
+  <text x="176" y="94" class="head">固定融合</text>
+  <text x="550" y="94" class="head">JS 阈值回退</text>
+  <text x="933" y="94" class="head">学习门控</text>
+  <path class="rule" d="M360 77V260M739 77V260"/>
+  <path stroke="#6b7e8c" stroke-width="1.6" fill="none" d="M57 121v91h249"/>
+  <text x="39" y="137" class="small">1</text>
+  <text x="39" y="218" class="small">0</text>
+  <text x="176" y="249" class="small">两路预测分歧 →</text>
+  <path stroke="#6b7e8c" stroke-width="1.6" fill="none" d="M431 121v91h249"/>
+  <text x="413" y="137" class="small">1</text>
+  <text x="413" y="218" class="small">0</text>
+  <text x="550" y="249" class="small">两路预测分歧 →</text>
+  <path stroke="#6b7e8c" stroke-width="1.6" fill="none" d="M814 121v91h249"/>
+  <text x="796" y="137" class="small">1</text>
+  <text x="796" y="218" class="small">0</text>
+  <text x="933" y="249" class="small">六项特征的线性得分 →</text>
+  <path d="M57 130H305M431 130H599V211H679" stroke="#315d99" stroke-width="4" fill="none"/>
+  <path d="M599 116V220" stroke="#ad4b2b" stroke-dasharray="4 4" stroke-width="1.5"/>
+  <path d="M814 211L879 210C950 208 915 133 990 131L1062 130" stroke="#14755f" stroke-width="4" fill="none"/>
+  <text x="177" y="179" class="label blue">始终取 α = 1</text>
+  <text x="625" y="149" class="small warm">阈值</text>
+  <text x="867" y="154" class="small green">Sigmoid</text>
+</svg>

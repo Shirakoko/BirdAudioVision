@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="463" viewBox="0 0 1120 463" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">音轨分组 · 哪些视频从门控中受益？</title><desc id="desc">标记可靠 953 段：图像基线 91.82%，固定融合 94.54%，学习门控 95.52%；标记不可靠 894 段：图像基线 88.37%，固定融合 81.47%，学习门控 87.36%；标记不可靠组相对固定融合提升最大；无可用音轨 91 段：图像基线 90.11%，固定融合 91.94%，学习门控 91.94%</desc>
+<style>
+    text{fill:#192d43;font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}
+    .head{font-weight:700}.muted{fill:#44576e}
+    .blue{fill:#245895}.green{fill:#106854}.purple{fill:#694390}.warm{fill:#a34824}
+    .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}
+    .fit{fill:#fff0db;stroke:#cf8340}.op{fill:#f2eafb;stroke:#9875b9}
+    .rule{stroke:#d7e1e9;stroke-width:1.5}.zero{stroke:#52667b;stroke-width:2}
+    .gain{stroke:#147761;stroke-width:3}.neutral{stroke:#52667b;stroke-width:3}</style><rect width="1120" height="463" fill="#fff" rx="12"/>
+<text x="24" y="39" text-anchor="start" font-size="23" class="head">音轨分组 · 哪些视频从门控中受益？</text>
+<text x="1096" y="38" text-anchor="end" font-size="18" class="muted">联合训练模型　·　按发布方标记比较 Top-1 准确率</text>
+<line x1="22.00" y1="58" x2="1098.00" y2="58" class="rule"/>
+<text x="24" y="104" text-anchor="start" font-size="20" class="head">音轨分组</text>
+<text x="759" y="104" text-anchor="middle" font-size="19" class="head">图像基线</text>
+<text x="898" y="104" text-anchor="middle" font-size="19" class="head blue">固定融合</text>
+<text x="1037" y="104" text-anchor="middle" font-size="19" class="head green">学习门控</text>
+<style>.highlight{fill:#c62828;font-weight:700}</style>
+<line x1="202.00" y1="117" x2="202.00" y2="389" class="rule"/>
+<text x="202.0" y="103" text-anchor="middle" font-size="17" class="muted">80%</text>
+<line x1="315.50" y1="117" x2="315.50" y2="389" class="rule"/>
+<text x="315.5" y="103" text-anchor="middle" font-size="17" class="muted">85%</text>
+<line x1="429.00" y1="117" x2="429.00" y2="389" class="rule"/>
+<text x="429.0" y="103" text-anchor="middle" font-size="17" class="muted">90%</text>
+<line x1="542.50" y1="117" x2="542.50" y2="389" class="rule"/>
+<text x="542.5" y="103" text-anchor="middle" font-size="17" class="muted">95%</text>
+<line x1="656.00" y1="117" x2="656.00" y2="389" class="rule"/>
+<text x="656.0" y="103" text-anchor="middle" font-size="17" class="muted">100%</text>
+<text x="24" y="151" text-anchor="start" font-size="20" class="head">标记可靠</text>
+<text x="24" y="179" text-anchor="start" font-size="18" class="muted">953 段</text>
+<line x1="532.14" y1="151" x2="554.37" y2="151" class="gain"/>
+<circle cx="532.14" cy="151" r="8" fill="white" stroke="#245895" stroke-width="3"/>
+<circle cx="554.37" cy="151" r="6" class="green"/>
+<path d="M470.21 163l-7 12h14Z" class="muted"/>
+<text x="759" y="159" text-anchor="middle" font-size="21" class="head">91.82%</text>
+<text x="898" y="159" text-anchor="middle" font-size="21" class="head blue">94.54%</text>
+<text x="1037" y="159" text-anchor="middle" font-size="21" class="head green">95.52%</text>
+<text x="24" y="247" text-anchor="start" font-size="20" class="head">标记不可靠</text>
+<text x="24" y="275" text-anchor="start" font-size="18" class="muted">894 段</text>
+<line x1="235.35" y1="247" x2="369.08" y2="247" class="gain"/>
+<circle cx="235.35" cy="247" r="8" fill="white" stroke="#245895" stroke-width="3"/>
+<circle cx="369.08" cy="247" r="6" class="green"/>
+<path d="M391.93 259l-7 12h14Z" class="muted"/>
+<text x="759" y="255" text-anchor="middle" font-size="21" class="head">88.37%</text>
+<text x="898" y="255" text-anchor="middle" font-size="21" class="head blue">81.47%</text>
+<text x="1037" y="255" text-anchor="middle" font-size="21" class="highlight">87.36%</text>
+<path d="M1086 241l-7 13h14Z" class="highlight"/>
+<text x="24" y="343" text-anchor="start" font-size="20" class="head">无可用音轨</text>
+<text x="24" y="371" text-anchor="start" font-size="18" class="muted">91 段</text>
+<line x1="473.07" y1="343" x2="473.07" y2="343" class="gain"/>
+<circle cx="473.07" cy="343" r="8" fill="white" stroke="#245895" stroke-width="3"/>
+<circle cx="473.07" cy="343" r="6" class="green"/>
+<path d="M431.49 355l-7 12h14Z" class="muted"/>
+<text x="759" y="351" text-anchor="middle" font-size="21" class="head">90.11%</text>
+<text x="898" y="351" text-anchor="middle" font-size="21" class="head blue">91.94%</text>
+<text x="1037" y="351" text-anchor="middle" font-size="21" class="head green">91.94%</text>
+<line x1="22.00" y1="399" x2="1098.00" y2="399" class="rule"/>
+<text x="24" y="436" text-anchor="start" font-size="18" class="muted">灰色三角：图像基线　　空心圆：固定融合　　实心圆：学习门控</text>
+</svg>

@@ -8,15 +8,16 @@
   </defs>
   <style>
     text{font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',Arial,sans-serif;fill:#162a40}
-    .title{font-size:28px;font-weight:700;fill:white}.head{font-size:20px;font-weight:700}.body{font-size:18px}
+    .title{font-size:23px;font-weight:700}.head{font-size:20px;font-weight:700}.body{font-size:18px}
     .note{font-size:16px;fill:#395369}
     .c{text-anchor:middle}.end{text-anchor:end}.path,.wire{fill:none;stroke:#29425b;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
     .path{marker-end:url(#tip)}.rule{stroke:#d3dee7}.positive{fill:#e0f2e8;stroke:#338067;stroke-width:1.5}
     .other{fill:#f5f7fa;stroke:#c7d3df}.purple{fill:#eeeafa;stroke:#9484ba;stroke-width:1.5}
   </style>
   <rect width="1080" height="367" fill="#fff"/>
-  <rect x="211" y="12" width="658" height="53" rx="11" fill="#19395e"/>
-  <text class="title c" x="540" y="48">InfoNCE：用同种鸟的声画训练投影层</text>
+  <text class="title" x="20" y="39">双向多正样本 InfoNCE</text>
+  <text class="note end" x="1057" y="39">示例：三对声画样本，其中两对属于同一物种</text>
+  <path class="rule" d="M20 60H1060"/>
 
   <text class="head" x="20" y="108">① 提取并投影特征</text>
   <text class="head" x="396" y="108">② 比较批内所有声画组合</text>
@@ -25,9 +26,9 @@
 
   <g class="c">
     <rect x="20" y="158" width="142" height="66" rx="6" fill="#dfedfc" stroke="#7498c4"/>
-    <text class="head" x="91" y="184">BioCLIP 2</text><text class="note" x="91" y="210">图像特征 · 768 维</text>
+    <text class="head" x="91" y="184">BioCLIP 2</text><text class="note" x="91" y="210">图像 · 768 维</text>
     <rect x="20" y="252" width="142" height="66" rx="6" fill="#e2f2e9" stroke="#77a28a"/>
-    <text class="head" x="91" y="278">BirdNET</text><text class="note" x="91" y="304">音频特征 · 1,280 维</text>
+    <text class="head" x="91" y="278">BirdNET 3</text><text class="note" x="91" y="304">音频 · 1,280 维</text>
     <rect class="purple" x="191" y="158" width="142" height="66" rx="6"/>
     <text class="head" x="262" y="184">图像投影 MLP</text><text class="note" x="262" y="210">128 维单位向量</text>
     <rect class="purple" x="191" y="252" width="142" height="66" rx="6"/>

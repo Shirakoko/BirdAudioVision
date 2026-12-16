@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="498" viewBox="0 0 1120 498" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">三种输入模式与参数分布</title>
+  <desc id="desc">仅图像时遮蔽音频，标记为 1 和 0；仅音频时遮蔽图像，标记为 0 和 1；联合预测两路标记均为 1。三种模式共用分类头。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
+      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .loss{stroke:#8e5a9e;stroke-dasharray:6 5;marker-end:url(#aux)}.rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+      .idle{fill:#f5f7fa;stroke:#9daebb;stroke-dasharray:5 4}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <marker id="aux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8e5a9e"/></marker>
+  </defs>
+  <rect width="1120" height="498" fill="#fff" rx="12"/>
+  <text x="24" y="39" class="head left">三种输入模式，共用一个分类头</text>
+  <text x="859" y="38" class="small">每行表示一次输入　·　1 表示启用，0 表示遮蔽</text>
+  <path class="rule" d="M22 58H1098"/>
+  <text x="246" y="101" class="label blue">图像 · 128 维</text>
+  <text x="454" y="101" class="label green">音频 · 128 维</text>
+  <text x="612" y="101" class="small">图 / 音标记</text>
+  <text x="25" y="156" class="label left">仅图像</text>
+  <rect x="145" y="125" width="201" height="48" rx="6" class="img" stroke-width="1.7"/>
+  <text x="246" y="156" class="label blue">图像向量</text>
+  <rect x="353" y="125" width="201" height="48" rx="6" class="idle" stroke-width="1.7"/>
+  <text x="454" y="156" class="small">全零向量</text>
+  <rect x="561" y="125" width="48" height="48" rx="6" class="img" stroke-width="1.7"/>
+  <text x="585" y="156" class="label blue">1</text>
+  <rect x="616" y="125" width="48" height="48" rx="6" class="idle" stroke-width="1.7"/>
+  <text x="640" y="156" class="small">0</text>
+  <path class="line" d="M675 149H728"/>
+  <text x="25" y="228" class="label left">仅音频</text>
+  <rect x="145" y="197" width="201" height="48" rx="6" class="idle" stroke-width="1.7"/>
+  <text x="246" y="228" class="small">全零向量</text>
+  <rect x="353" y="197" width="201" height="48" rx="6" class="audio" stroke-width="1.7"/>
+  <text x="454" y="228" class="label green">音频向量</text>
+  <rect x="561" y="197" width="48" height="48" rx="6" class="idle" stroke-width="1.7"/>
+  <text x="585" y="228" class="small">0</text>
+  <rect x="616" y="197" width="48" height="48" rx="6" class="audio" stroke-width="1.7"/>
+  <text x="640" y="228" class="label green">1</text>
+  <path class="line" d="M675 221H728"/>
+  <text x="25" y="300" class="label left">声画联合</text>
+  <rect x="145" y="269" width="201" height="48" rx="6" class="img" stroke-width="1.7"/>
+  <text x="246" y="300" class="label blue">图像向量</text>
+  <rect x="353" y="269" width="201" height="48" rx="6" class="audio" stroke-width="1.7"/>
+  <text x="454" y="300" class="label green">音频向量</text>
+  <rect x="561" y="269" width="48" height="48" rx="6" class="img" stroke-width="1.7"/>
+  <text x="585" y="300" class="label blue">1</text>
+  <rect x="616" y="269" width="48" height="48" rx="6" class="audio" stroke-width="1.7"/>
+  <text x="640" y="300" class="label green">1</text>
+  <path class="line" d="M675 293H728"/>
+  <rect x="731" y="125" width="202" height="192" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="832" y="168" class="head warm">共享分类头</text>
+  <text x="832" y="201" class="label">258 → 256 → 60</text>
+  <path class="rule" d="M745 221H919"/>
+  <text x="832" y="256" class="small">按输入模式</text>
+  <text x="832" y="284" class="small">分别校准温度</text>
+  <path class="line" d="M935 220H971"/>
+  <text x="1032" y="205" class="head">60 类</text>
+  <text x="1032" y="237" class="label">概率分布</text>
+  <path class="rule" d="M22 346H1098"/>
+  <text x="26" y="386" class="label left">分类模型参数分布</text>
+  <text x="969" y="386" class="label">共 673,852 个参数</text>
+  <rect x="26" y="410" width="362" height="22" rx="4" class="img" stroke-width="1.7"/>
+  <rect x="393" y="410" width="565" height="22" rx="4" class="audio" stroke-width="1.7"/>
+  <rect x="963" y="410" width="131" height="22" rx="4" class="fit" stroke-width="1.7"/>
+  <text x="206" y="470" class="label blue">图像投影　230,272</text>
+  <text x="662" y="470" class="label green">音频投影　361,344</text>
+  <text x="1008" y="470" class="label warm">分类头　82,236</text>
+</svg>

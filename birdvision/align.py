@@ -81,7 +81,14 @@ def fit_alignment(paired, dimensions, temperatures, seed=42, epochs=35, batch_si
     train = np.flatnonzero(paired.split == "train")
     val = np.flatnonzero(paired.split == "val")
     test = np.flatnonzero(paired.split == "test")
-    genuine = paired.kind == "instance"
+    config, state, trials = fit_projection(image, audio, y, train, val, dimensions, temperatures,
+                                           seed, epochs, batch_size, paired.kind == "instance")
+    return config, state, trials, (image, audio, y, test)
+
+
+def fit_projection(image, audio, y, train, val, dimensions, temperatures, seed, epochs,
+                   batch_size, genuine):
+    """Train on explicit paired indices so held-out folds never enter alignment."""
     trials = []
     best_key = (-1.0, -1.0, -1.0)
     best_config, best_state = None, None
@@ -122,7 +129,7 @@ def fit_alignment(paired, dimensions, temperatures, seed=42, epochs=35, batch_si
         trials.append(best_trial)
         print(f"Alignment dim={dim} T={temperature}: val mean species R@1={trial_best[0]:.3f}",
               flush=True)
-    return best_config, best_state, trials, (image, audio, y, test)
+    return best_config, best_state, trials
 
 
 def main():

@@ -5,6 +5,7 @@ import json
 import numpy as np
 from scipy.special import softmax
 
+from . import gate
 from .fusion import modality_divergence
 from .manifest import sha_file
 
@@ -32,7 +33,10 @@ def choose_cutoff(scores, temperatures, y):
 
 def load_policy(path, checkpoint):
     policy = json.loads(path.read_text(encoding="utf-8"))["policy"]
-    if (policy["method"] != METHOD or policy["checkpoint_sha256"] != sha_file(checkpoint)
-            or not 0 <= policy["js_cutoff"] <= np.log(2)):
+    if policy.get("checkpoint_sha256") != sha_file(checkpoint):
+        raise ValueError("Incompatible reliability policy or checkpoint")
+    if policy.get("method") == gate.METHOD:
+        gate.validate_gate(policy)
+    elif policy.get("method") != METHOD or not 0 <= policy.get("js_cutoff", -1) <= np.log(2):
         raise ValueError("Incompatible reliability policy or checkpoint")
     return policy

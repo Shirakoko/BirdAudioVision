@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="322" viewBox="0 0 1120 322" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">学习门控如何计算最终分类概率</title>
+  <desc id="desc">门控从两路单独预测和投影向量提取六项特征，计算联合预测的权重 α，再将仅图像预测与声画联合预测加权相加。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
+      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+  </defs>
+  <rect width="1120" height="322" fill="#fff" rx="12"/>
+  <text x="24" y="38" class="head left">从三组预测到最终分类概率</text>
+  <text x="856" y="37" class="small">输入：同一模型的三组校准概率与两路投影向量</text>
+  <path class="rule" d="M22 57H1098"/>
+  <g transform="translate(0 -270)">
+    <rect x="24" y="354" width="174" height="56" rx="10" class="audio" stroke-width="1.7"/>
+    <text x="111" y="389" class="label green">仅音频预测</text>
+    <rect x="24" y="434" width="174" height="56" rx="10" class="img" stroke-width="1.7"/>
+    <text x="111" y="469" class="label blue">仅图像预测</text>
+    <rect x="24" y="514" width="174" height="56" rx="10" class="op" stroke-width="1.7"/>
+    <text x="111" y="549" class="label purple">声画联合预测</text>
+    <path class="line" d="M199 382H265"/>
+    <path class="line" d="M199 462H265"/>
+    <rect x="268" y="350" width="270" height="145" rx="10" class="fit" stroke-width="1.7"/>
+    <text x="403" y="383" class="label warm">六项门控特征</text>
+    <text x="403" y="415" class="small">两路最大概率、两路熵</text>
+    <text x="403" y="442" class="small">JS 散度、投影余弦相似度</text>
+    <text x="403" y="477" class="small">按折外均值和标准差做标准化</text>
+    <path class="line" d="M539 422H597"/>
+    <rect x="600" y="376" width="164" height="92" rx="10" class="fit" stroke-width="1.7"/>
+    <text x="682" y="413" class="label warm">线性层 → σ</text>
+    <text x="682" y="446" class="small">6 个权重 + 偏置</text>
+    <path class="line" d="M765 422H791"/>
+    <text x="778" y="409" class="math green">α</text>
+    <path class="line" d="M224 462V515H776V464H791"/>
+    <path class="line" d="M199 542H945V507"/>
+    <circle cx="224" cy="462" r="4" fill="#315d99"/>
+    <rect x="794" y="372" width="302" height="132" rx="10" class="audio" stroke-width="1.7"/>
+    <text x="945" y="414" class="label green">最终分类概率</text>
+    <text x="945" y="463" class="label blue">(1 − α) × 图像 <tspan class="purple">+ α × 声画联合</tspan></text>
+  </g>
+</svg>

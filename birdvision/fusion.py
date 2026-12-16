@@ -7,7 +7,7 @@ from scipy.special import logsumexp, rel_entr, softmax
 from torch import nn
 from torch.nn import functional as F
 
-from .align import Projection
+from .align import Projection, infonce
 from .baseline import metrics
 
 ARCHITECTURES = ("concat", "weighted", "cross_attention")
@@ -40,10 +40,16 @@ class FusionNet(nn.Module):
         )
 
     def forward(self, image, audio, available):
-        if (available.shape != (len(image), 2) or len(audio) != len(image)
+        zi, za = self.project(image, audio)
+        return self.fuse(zi, za, available)
+
+    def project(self, image, audio):
+        return self.projection(F.normalize(image, dim=-1), F.normalize(audio, dim=-1))
+
+    def fuse(self, zi, za, available):
+        if (available.shape != (len(zi), 2) or len(za) != len(zi)
                 or available.dtype != torch.bool or not available.any(dim=1).all()):
             raise ValueError("Need a boolean [batch, 2] mask with at least one modality per row")
-        zi, za = self.projection(F.normalize(image, dim=-1), F.normalize(audio, dim=-1))
         zi = torch.where(available[:, :1], zi, 0.0)
         za = torch.where(available[:, 1:], za, 0.0)
         flags = available.to(zi.dtype)
@@ -147,10 +153,24 @@ def fit_temperature(logits, y):
     return float(np.exp(result.x))
 
 
+def paired_infonce(zi, za, y, observed, temperature):
+    """Use real pairs before modality dropout; never treat zero buffers as audio."""
+    if observed is not None:
+        keep = observed.all(dim=1)
+        zi, za, y = zi[keep], za[keep], y[keep]
+    if y.unique().numel() < 2:
+        return zi.new_zeros(())
+    return infonce(zi, za, y, temperature)
+
+
 def train_fusion(image, audio, y, train, val, species, architecture, dim,
-                 projection_weights, seed, epochs, batch_size, modality_dropout, *, available=None):
+                 projection_weights, seed, epochs, batch_size, modality_dropout, *, available=None,
+                 contrastive_weight=0., contrastive_temperature=0.15, history=None):
     if epochs < 1 or batch_size < 1 or not 0 <= modality_dropout < 1:
         raise ValueError("Invalid epochs, batch size, or modality dropout")
+    if (not np.isfinite(contrastive_weight) or contrastive_weight < 0
+            or not np.isfinite(contrastive_temperature) or contrastive_temperature <= 0):
+        raise ValueError("Invalid contrastive weight or temperature")
     torch.manual_seed(seed)
     shuffle_rng = np.random.default_rng(seed)
     dropout_rng = np.random.default_rng(seed + 1)
@@ -162,13 +182,20 @@ def train_fusion(image, audio, y, train, val, species, architecture, dim,
     best = (-1.0, -1.0)
     for epoch in range(1, epochs + 1):
         model.train()
+        losses = []
         ids = shuffle_rng.permutation(train)
         for start in range(0, len(ids), batch_size):
             batch = ids[start:start + batch_size]
             requested = dropout_mask(len(batch), modality_dropout, dropout_rng)
-            mask = usable_dropout_mask(requested, available[batch] if available is not None else None)
-            logits = model(image[batch], audio[batch], mask)
-            loss = F.cross_entropy(logits, y[batch])
+            observed = available[batch] if available is not None else None
+            mask = usable_dropout_mask(requested, observed)
+            zi, za = model.project(image[batch], audio[batch])
+            ce = F.cross_entropy(model.fuse(zi, za, mask), y[batch])
+            aux = (paired_infonce(zi, za, y[batch], observed, contrastive_temperature)
+                   if contrastive_weight else ce.new_zeros(()))
+            loss = ce + contrastive_weight * aux
+            if history is not None:
+                losses.append([ce.item(), aux.item(), loss.item()])
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -177,6 +204,9 @@ def train_fusion(image, audio, y, train, val, species, architecture, dim,
                        for mode, (logits, target) in scores.items()}
         f1 = {mode: m["macro_f1"] for mode, m in val_metrics.items()}
         score = (2 * f1["both"] + f1["image_only"] + f1["audio_only"]) / 4
+        if history is not None:
+            history.append({"epoch": epoch, "score": score, "val_macro_f1": f1,
+                            **dict(zip(("ce", "infonce", "total"), np.mean(losses, axis=0).tolist()))})
         key = (score, f1["both"])
         if key > best:
             best = key

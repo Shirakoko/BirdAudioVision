@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="616" viewBox="0 0 1290 616" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">声画双编码器、共享分类头与可靠性门控</title>
+  <desc id="desc">BioCLIP 2 和 BirdNET 3 经各自的投影层输出两个 128 维单位向量。检索按余弦相似度从高到低排序。分类时，共享分类头按三种掩码分别预测并校准。门控根据图像和音频各自的最大预测概率、熵，两组概率的 JS 散度和两个投影向量的余弦相似度，计算声画联合预测的权重 α。最终分类概率为图像预测乘以 1 − α，加上声画联合预测乘以 α。只有一路输入时直接返回该路预测。</desc>
+  <defs>
+    <style>
+      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
+      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
+      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
+      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
+      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
+      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
+      .loss{stroke:#8e5a9e;stroke-dasharray:6 5;marker-end:url(#aux)}.rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <marker id="aux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8e5a9e"/></marker>
+    <g id="snow" stroke="#245895" fill="none" stroke-width="1.8" stroke-linecap="round">
+      <path id="arm" d="M0 -12V12M-4 -9L0 -5L4 -9M-4 9L0 5L4 9"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/>
+    </g>
+    <g id="fire"><path fill="#cf5725" d="M0 -14C2 -6 -8 -7 -5 2Q-9 1 -8 -4C-16 8 -5 13 0 13C10 13 14 4 7 -5Q7 -1 4 0Q6 -7 0 -14Z"/><path fill="#ffcb5d" d="M1 -2C1 4 -6 4 -4 9Q0 15 4 9Q7 5 1 -2"/></g>
+  </defs>
+  <rect width="1290" height="616" fill="#fff" rx="12"/>
+  <text x="24" y="36" class="head left">双编码器、共享分类头与可靠性门控</text>
+  <g transform="translate(144)">
+    <use href="#snow" x="552" y="29"/>
+    <text x="575" y="36" class="left small">冻结</text>
+    <use href="#fire" x="658" y="29"/>
+    <text x="681" y="36" class="left small">可训练</text>
+    <path class="line" d="M781 29H823"/>
+    <text x="835" y="36" class="small left">前向计算</text>
+    <path class="line loss" d="M938 29H980"/>
+    <text x="994" y="36" class="small left">仅训练时使用</text>
+  </g>
+  <path class="rule" d="M22 55H1268"/>
+  <!-- Original vector illustration, not a frame from SSW60. -->
+  <g transform="translate(21 86)">
+    <rect width="133" height="101" rx="7" fill="#e2eef2"/>
+    <circle cx="30" cy="23" r="17" fill="#fff6d8"/>
+    <path fill="#c4ded5" d="M0 56Q40 12 90 63L133 27V101H0Z"/>
+    <path d="M0 91L133 67M94 74L114 53M59 80L43 68" stroke="#655a4c" stroke-width="4" fill="none"/>
+    <path d="M69 73L70 78M80 71L83 76" stroke="#29384b" stroke-width="3"/>
+    <path d="M15 75L45 50Q57 31 76 30Q84 7 104 19Q113 25 106 40Q106 72 75 74L48 64L20 80Z" fill="#214969"/>
+    <path d="M78 37Q88 48 106 39Q104 74 74 74L62 69Z" fill="#e28b41"/>
+    <path d="M39 63Q61 28 83 43Q77 62 39 63Z" fill="#4883b1"/>
+    <path d="M47 57L71 47M55 59L75 51" stroke="#d2ecf5" stroke-width="2.5"/>
+    <path d="M106 26L124 31L107 34Z" fill="#473d36"/>
+    <circle cx="98" cy="27" r="4.6" fill="#fff"/><circle cx="99" cy="27" r="3" fill="#192d43"/>
+    <path d="M101 69Q90 53 113 55Q114 68 101 69M108 72Q115 55 130 60Q123 72 108 72" fill="#5c997d"/>
+  </g>
+  <text x="87" y="215" class="label blue">照片 / 视频帧</text>
+  <rect x="21" y="304" width="133" height="100" rx="7" class="audio" stroke-width="1.7"/>
+  <path stroke="#147761" stroke-width="1.6" d="M31 353v2M33 352v4M35 352v4M37 351v6M39 350v8M41 351v6M43 347v14M45 341v26M47 335v38M49 333v42M51 337v34M53 333v42M55 323v62M57 321v66M59 327v54M61 338v32M63 343v22M65 342v24M67 344v20M69 348v12M71 351v6M73 352v4M75 351v6M77 349v10M79 348v12M81 348v12M83 349v10M85 344v20M87 338v32M89 334v40M91 335v38M93 341v26M95 337v34M97 331v46M99 331v46M101 336v36M103 344v20M105 346v16M107 345v18M109 346v16M111 349v10M113 351v6M115 352v4M117 351v6M119 351v6M121 349v10M123 348v12M125 348v12M127 340v28M129 335v38M131 337v34M133 344v20M135 350v8M137 350v8M139 351v6M141 352v4M143 352v4M145 353v2"/>
+  <text x="87" y="432" class="label green">录音 / 音轨</text>
+  <path class="line" d="M157 136H190"/>
+  <path class="img" stroke-width="2" stroke-linejoin="round" d="M194 71L364 93V179L194 201Z"/>
+  <text x="279" y="130" class="head">BioCLIP 2</text>
+  <text x="279" y="160" class="small">视觉编码器</text>
+  <use href="#snow" x="209" y="93"/>
+  <path class="line" d="M365 136H391"/>
+  <g transform="translate(396 93)"><rect x="0" y="0" width="22" height="9" rx="1.5" fill="#b0cff0"/><rect x="0" y="11" width="22" height="9" rx="1.5" fill="#396baa"/><rect x="0" y="22" width="22" height="9" rx="1.5" fill="#83b1e0"/><rect x="0" y="33" width="22" height="9" rx="1.5" fill="#5a8dcb"/><rect x="0" y="44" width="22" height="9" rx="1.5" fill="#a0c5eb"/><rect x="0" y="55" width="22" height="9" rx="1.5" fill="#487dbc"/><rect x="0" y="66" width="22" height="9" rx="1.5" fill="#80b2e5"/><rect x="0" y="77" width="22" height="9" rx="1.5" fill="#225c9f"/></g>
+  <text x="407" y="204" class="small">768 维</text>
+  <path class="line" d="M421 136H458"/>
+  <rect x="461" y="94" width="147" height="84" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="535" y="131" class="label">图像投影</text>
+  <text x="535" y="158" class="small">MLP + L2</text>
+  <use href="#fire" x="595" y="99"/>
+  <path class="line" d="M609 136H652"/>
+  <g transform="translate(657 104)"><rect x="0" y="0" width="22" height="9" rx="1.5" fill="#b0cff0"/><rect x="0" y="11" width="22" height="9" rx="1.5" fill="#396baa"/><rect x="0" y="22" width="22" height="9" rx="1.5" fill="#83b1e0"/><rect x="0" y="33" width="22" height="9" rx="1.5" fill="#5a8dcb"/><rect x="0" y="44" width="22" height="9" rx="1.5" fill="#a0c5eb"/><rect x="0" y="55" width="22" height="9" rx="1.5" fill="#487dbc"/></g>
+  <text x="668" y="88" class="math">zᵥ</text>
+  <text x="668" y="193" class="small">128 维</text>
+  <path class="line" d="M683 136H735V148H767"/>
+  <path class="line" d="M157 354H190"/>
+  <path class="audio" stroke-width="2" stroke-linejoin="round" d="M194 289L364 311V397L194 419Z"/>
+  <text x="279" y="348" class="head">BirdNET 3</text>
+  <text x="279" y="378" class="small">音频编码器</text>
+  <use href="#snow" x="209" y="311"/>
+  <path class="line" d="M365 354H391"/>
+  <g transform="translate(396 311)"><rect x="0" y="0" width="22" height="9" rx="1.5" fill="#70c0a6"/><rect x="0" y="11" width="22" height="9" rx="1.5" fill="#218b75"/><rect x="0" y="22" width="22" height="9" rx="1.5" fill="#a4d8c1"/><rect x="0" y="33" width="22" height="9" rx="1.5" fill="#73b7a2"/><rect x="0" y="44" width="22" height="9" rx="1.5" fill="#207963"/><rect x="0" y="55" width="22" height="9" rx="1.5" fill="#5da38d"/><rect x="0" y="66" width="22" height="9" rx="1.5" fill="#b4e3d1"/><rect x="0" y="77" width="22" height="9" rx="1.5" fill="#32947a"/></g>
+  <text x="407" y="422" class="small">1,280 维</text>
+  <path class="line" d="M421 354H458"/>
+  <rect x="461" y="312" width="147" height="84" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="535" y="349" class="label">音频投影</text>
+  <text x="535" y="376" class="small">MLP + L2</text>
+  <use href="#fire" x="595" y="317"/>
+  <path class="line" d="M609 354H652"/>
+  <g transform="translate(657 322)"><rect x="0" y="0" width="22" height="9" rx="1.5" fill="#70c0a6"/><rect x="0" y="11" width="22" height="9" rx="1.5" fill="#218b75"/><rect x="0" y="22" width="22" height="9" rx="1.5" fill="#a4d8c1"/><rect x="0" y="33" width="22" height="9" rx="1.5" fill="#73b7a2"/><rect x="0" y="44" width="22" height="9" rx="1.5" fill="#207963"/><rect x="0" y="55" width="22" height="9" rx="1.5" fill="#5da38d"/></g>
+  <text x="668" y="306" class="math">zₐ</text>
+  <text x="668" y="411" class="small">128 维</text>
+  <path class="line" d="M683 354H735V183H767"/>
+  <path class="line loss" d="M631 136V217"/>
+  <path class="line loss" d="M631 354V273"/>
+  <rect x="395" y="220" width="280" height="50" rx="10" class="op" stroke-width="1.7"/>
+  <text x="535" y="252" class="label purple">双向多正样本 InfoNCE</text>
+  <!-- Change the input mask, not the classifier weights. -->
+  <text x="1019" y="91" class="label">输入掩码 <tspan class="small">[图像, 音频]</tspan></text>
+  <path class="line" d="M1019 101V121"/>
+  <rect x="770" y="124" width="498" height="154" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="1019" y="155" class="label warm">掩码与拼接</text>
+  <text x="1019" y="183" class="small">128 维图像 + 128 维音频 + 2 个输入标记</text>
+  <path d="M787 201H1251" stroke="#ebc698" stroke-width="1.5"/>
+  <use href="#fire" x="1246" y="226"/>
+  <text x="1019" y="231" class="label warm">共享分类头</text>
+  <text x="1019" y="259" class="small">258 维输入 → 256 维隐藏层 → 60 类得分</text>
+  <path class="line" d="M1019 279V299"/>
+  <text x="1019" y="324" class="label">按输入模式分别校准概率</text>
+  <path d="M1019 334V345M846 345H1192" fill="none" stroke="#374f64" stroke-width="2"/>
+  <path class="line" d="M846 344V363"/>
+  <path class="line" d="M1019 345V363"/>
+  <path class="line" d="M1192 344V363"/>
+  <rect x="770" y="366" width="152" height="74" rx="9" class="audio" stroke-width="1.7"/>
+  <rect x="943" y="366" width="152" height="74" rx="9" class="img" stroke-width="1.7"/>
+  <rect x="1116" y="366" width="152" height="74" rx="9" class="op" stroke-width="1.7"/>
+  <text x="846" y="397" class="label green">仅音频预测</text>
+  <text x="1019" y="397" class="label blue">仅图像预测</text>
+  <text x="1192" y="397" class="label purple">声画联合预测</text>
+  <text x="846" y="425" class="small">[0, 1]</text>
+  <text x="1019" y="425" class="small">[1, 0]</text>
+  <text x="1192" y="425" class="small">[1, 1]</text>
+
+  <!-- Only the image and joint distributions enter the final mixture. -->
+  <path class="line" d="M846 441V455H695V482"/>
+  <path class="line" d="M1019 468H815V482"/>
+  <path class="line" d="M1019 441V482"/>
+  <circle cx="1019" cy="468" r="4" fill="#245895"/>
+  <path class="line" d="M1192 441V482"/>
+  <path class="rule" d="M22 455H368"/>
+  <text x="195" y="515" class="head">跨模态检索</text>
+  <text x="195" y="546" class="label">用照片找录音，或用录音找照片</text>
+  <text x="195" y="576" class="small">按向量余弦相似度从高到低排序</text>
+
+  <rect x="395" y="485" width="486" height="110" rx="12" class="audio" stroke-width="2"/>
+  <text x="638" y="515" class="head green">可靠性门控</text>
+  <text x="638" y="546" class="small">两路置信度与熵、JS 散度、向量余弦相似度</text>
+  <text x="638" y="576" class="label green">标准化 → 线性层 → Sigmoid</text>
+  <path class="line" d="M882 540H933"/>
+  <text x="907" y="526" class="math green">α</text>
+
+  <rect x="936" y="485" width="332" height="110" rx="12" fill="#f0faf6" stroke="#147762" stroke-width="2"/>
+  <text x="1102" y="531" class="head green">最终分类概率</text>
+  <text x="1102" y="565" class="label blue">(1 − α) × 仅图像<tspan class="purple"> + α × 声画联合</tspan></text>
+</svg>
