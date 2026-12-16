@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1290" height="616" viewBox="0 0 1290 616" role="img" aria-labelledby="title desc" lang="zh-CN">
   <title id="title">声画双编码器、共享分类头与可靠性门控</title>
-  <desc id="desc">BioCLIP 2 和 BirdNET 3 经各自的投影层输出两个 128 维单位向量。检索按余弦相似度从高到低排序。分类时，共享分类头按三种掩码分别预测并校准。门控根据图像和音频各自的最大预测概率、熵，两组概率的 JS 散度和两个投影向量的余弦相似度，计算声画联合预测的权重 α。最终分类概率为图像预测乘以 1 − α，加上声画联合预测乘以 α。只有一路输入时直接返回该路预测。</desc>
+  <desc id="desc">BioCLIP 2 和 BirdNET 3 经各自的投影层输出两个 128 维单位向量。检索按余弦相似度从高到低排序。分类时，将图像向量、音频向量和两位模态标记拼成 258 维输入。三种输入模式共用同一个两层 MLP（258 → 256 → 60）；输出的 60 类 logits 按输入模式分别做温度校准。门控根据图像和音频各自的最大预测概率、熵，两组概率的 JS 散度和两个投影向量的余弦相似度，计算声画联合预测的权重 α。最终分类概率为图像预测乘以 1 − α，加上声画联合预测乘以 α。只有一路输入时直接返回该路预测。</desc>
   <defs>
     <style>
       text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
@@ -95,13 +95,14 @@
   <path class="line" d="M1019 101V121"/>
   <rect x="770" y="124" width="498" height="154" rx="10" class="fit" stroke-width="1.7"/>
   <text x="1019" y="155" class="label warm">掩码与拼接</text>
-  <text x="1019" y="183" class="small">128 维图像 + 128 维音频 + 2 个输入标记</text>
+  <text x="1019" y="183" class="small">128 维图像 + 128 维音频 + 2 位模态标记</text>
   <path d="M787 201H1251" stroke="#ebc698" stroke-width="1.5"/>
   <use href="#fire" x="1246" y="226"/>
   <text x="1019" y="231" class="label warm">共享分类头</text>
-  <text x="1019" y="259" class="small">258 维输入 → 256 维隐藏层 → 60 类得分</text>
+  <text x="1019" y="259" class="small">两层 MLP（258 → 256 → 60）</text>
   <path class="line" d="M1019 279V299"/>
-  <text x="1019" y="324" class="label">按输入模式分别校准概率</text>
+  <text x="1034" y="296" class="small left">60 类 logits</text>
+  <text x="1019" y="324" class="label">按输入模式分别做温度校准</text>
   <path d="M1019 334V345M846 345H1192" fill="none" stroke="#374f64" stroke-width="2"/>
   <path class="line" d="M846 344V363"/>
   <path class="line" d="M1019 345V363"/>
