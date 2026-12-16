@@ -247,15 +247,16 @@ def benchmark(photos, video):
     )
 
 
-def signed_panel(elems, rows, left, right, limit, y_start, row_gap, *, decimals=2):
-    """Draw an aligned zero-centered panel with a fixed value column to its right."""
-    zero = (left + right) / 2
+def signed_panel(elems, rows, left, right, ticks, y_start, row_gap):
+    """Draw signed counts from a common zero, with a value column to the right."""
+    lo, hi = ticks[0], ticks[-1]
 
     def scale(v):
-        return zero + (right - left) / 2 * v / limit
+        return left + (v - lo) * (right - left) / (hi - lo)
 
+    zero = scale(0)
     bottom = y_start + (len(rows) - 1) * row_gap + 16
-    for tick in (-limit, 0, limit):
+    for tick in ticks:
         x = scale(tick)
         elems += [
             line(x, y_start - 16, x, bottom, "link" if tick == 0 else "grid"),
@@ -267,7 +268,7 @@ def signed_panel(elems, rows, left, right, limit, y_start, row_gap, *, decimals=
         elems += [
             bar(zero, scale(value), y, cls) if value else dot(zero, y, "neutral"),
             label(
-                right + 68, y + 6, delta(value, decimals), "end", 17, cls + " strong"
+                right + 68, y + 6, delta(value, 0), "end", 17, cls + " strong"
             ),
         ]
 
@@ -443,39 +444,71 @@ def fusion_selection(photos, video):
     )
 
 
-def audio_quality(report):
+def video_audio_routing(report):
     groups = report["official_test"]
-    names = ("标为可靠", "标为不可靠", "无可用音轨", "全部视频")
-    rows = [groups[key] for key in ("reliable", "unreliable", "missing", "all")]
-    gains = [100 * (r["fusion_D"] - r["image_A"]) / r["n"] for r in rows]
-    changes = [r["routed_D"] - r["fusion_D"] for r in rows]
+    full = groups["all"]
+    n = full["n"]
+    base, routed, image = (full[key] / n for key in ("fusion_D", "routed_D", "image_A"))
+    scores = f"固定融合 {base:.2%} → 按需融合 {routed:.2%}"
+    baseline = f"独立图像模型 {image:.2%}"
+    scope = f"SSW60 官方测试集 · 全部 {n:,} 段视频"
     elems = [
-        label(22, 68, "SSW60 官方视频 · 发布方音轨标签用于测试分组", cls="muted"),
-        label(199, 105, "原融合 − 仅画面", cls="strong"),
-        label(488, 105, "冲突回退 − 原融合", cls="strong"),
-        label(199, 129, "Top-1 差（百分点）", size=16, cls="muted"),
-        label(488, 129, "答对段数变化", size=16, cls="muted"),
-        line(22, 289, 738, 289, "grid"),
+        label(22, 67, scope, size=17, cls="muted"),
+        label(22, 103, scores, size=22, cls="strong"),
+        label(738, 103, baseline, "end"),
+        label(
+            22,
+            133,
+            "Top-1 准确率差值（百分点） · 横线表示 95% 置信区间",
+            size=16,
+            cls="muted",
+        ),
     ]
-    alt = []
-    for i, (name, row, gain, change) in enumerate(zip(names, rows, gains, changes)):
-        y = 158 + 49 * i
-        elems += [
-            label(22, y + 1, name, cls="strong"),
-            label(22, y + 22, f"{row['n']:,} 段", size=16, cls="muted"),
-        ]
-        alt.append(
-            f"{name}（{row['n']:,} 段）：原融合比仅画面 {delta(gain)} 个百分点，"
-            f"回退比原融合 {delta(change, 0)} 段"
+    comparisons = [
+        (name, report["routed_vs"][key])
+        for name, key in (
+            ("相对固定融合", "fusion_D"),
+            ("相对独立图像模型", "image_A"),
         )
-    signed_panel(elems, gains, 199, 374, 5, 158, 49)
-    signed_panel(elems, changes, 488, 663, 30, 158, 49, decimals=0)
+    ]
+    intervals = interval_rows(
+        elems, comparisons, 161, limits=(-0.5, 2.3), ticks=(0, 1, 2)
+    )
+
+    names = ("标为不可靠", "标为可靠", "无可用音轨")
+    rows = [groups[key] for key in ("unreliable", "reliable", "missing")]
+    changes = [r["routed_D"] - r["fusion_D"] for r in rows]
+    net = f"全量净变化：{delta(full['routed_D'] - full['fusion_D'], 0)} 段"
+    elems += [
+        line(22, 257, 738, 257, "grid"),
+        label(22, 287, "按音轨标签分组的正确识别数", size=20, cls="strong"),
+        label(738, 287, net, "end", 18, "strong"),
+        label(22, 329, "发布方音轨标签", size=17, cls="strong"),
+        label(202, 329, "视频数", "end", 16, "muted"),
+        label(334, 329, "固定融合（段）", "end", 17, "strong"),
+        label(470, 329, "按需融合（段）", "end", 17, "strong"),
+        label(738, 329, "净变化（段）", "end", 17, "strong"),
+    ]
+    breakdown = []
+    for i, (name, row, change) in enumerate(zip(names, rows, changes)):
+        y = 359 + 41 * i
+        elems += [
+            label(22, y + 6, name, cls="strong"),
+            label(202, y + 6, f"{row['n']:,}", "end", 17, "muted"),
+            label(334, y + 6, f"{row['fusion_D']:,}", "end", 18),
+            label(470, y + 6, f"{row['routed_D']:,}", "end", 18),
+        ]
+        breakdown.append(
+            f"{name}（{row['n']:,} 段）：正确识别数从固定融合的 {row['fusion_D']:,} 段"
+            f"变为按需融合的 {row['routed_D']:,} 段，净变化 {delta(change, 0)} 段"
+        )
+    signed_panel(elems, changes, 500, 670, (-5, 0, 10, 20, 30), 359, 41)
     save(
-        "video-audio-quality-gain.svg",
-        "音轨质量与冲突回退的效果",
-        "；".join(alt),
+        "video-audio-routing.svg",
+        "按需融合的鸟种识别结果",
+        "；".join([scope, scores, baseline, *intervals, net, *breakdown]),
         elems,
-        360,
+        495,
     )
 
 
@@ -510,36 +543,7 @@ def main():
     benchmark(photos, video)
     fixed_architecture(photos, video)
     fusion_selection(photos, video)
-    audio_quality(reliability)
-
-    report = reliability["routed_vs"]
-    elems = [
-        label(
-            22,
-            67,
-            "点：Top-1 差值　线：按来源组重采样的 95% 区间（百分点）",
-            cls="muted",
-        )
-    ]
-    rows = [("回退 − 原融合", report["fusion_D"]), ("回退 − 仅画面", report["image_A"])]
-    alts = interval_rows(elems, rows, 102, limits=(-0.5, 2.3), ticks=(0, 1, 2))
-    full = reliability["official_test"]["all"]
-    scores = "　·　".join(
-        f"{name} {full[key] / full['n']:.2%}"
-        for key, name in (
-            ("routed_D", "冲突回退"),
-            ("fusion_D", "原融合"),
-            ("image_A", "独立图像基线"),
-        )
-    )
-    elems += [line(22, 194, 738, 194, "grid"), label(22, 222, scores, cls="strong")]
-    save(
-        "routing-gain.svg",
-        f"冲突回退的准确率差值 · {full['n']:,} 段测试视频",
-        "；".join([*alts, scores]),
-        elems,
-        237,
-    )
+    video_audio_routing(reliability)
 
 
 if __name__ == "__main__":
