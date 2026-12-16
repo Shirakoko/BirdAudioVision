@@ -1,4 +1,4 @@
-"""Fetch checksum-pinned frozen models and standalone SSW60 research shards."""
+"""Fetch checksum-pinned frozen models."""
 
 import argparse
 import concurrent.futures
@@ -18,7 +18,6 @@ from .encode import (
     BIRDNET_SHA,
 )
 from .manifest import sha_file
-from .ssw_species import FIRST_SHARDS, REPO, REVISION, SHARDS
 
 BIRDNET_REPO = "sammlapp/BirdNET-v3.0"
 BIRDNET_REV = "d63563505e715b41aa9e3966b31d9e44d7d99465"
@@ -27,9 +26,8 @@ LABEL_NAME = "BirdNET+_V3.0_Global_12K_Labels.csv"
 LABEL_SHA = "88d976477fac81127ac8ac4c215c37749d0a6537944112ea606d321317cb7640"
 
 
-def hf_url(repo, rev, file, dataset=False):
-    prefix = "datasets/" if dataset else ""
-    return f"https://huggingface.co/{prefix}{repo}/resolve/{rev}/{quote(file)}?download=true"
+def hf_url(repo, rev, file):
+    return f"https://huggingface.co/{repo}/resolve/{rev}/{quote(file)}?download=true"
 
 
 def fetch(url, dest, checksum):
@@ -52,7 +50,7 @@ def fetch(url, dest, checksum):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("bioclip", "birdnet", "ssw60-first", "ssw60-all"))
+    parser.add_argument("kind", choices=("bioclip", "birdnet"))
     parser.add_argument("--cache", type=Path, default=Path(".cache"))
     parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
@@ -65,7 +63,7 @@ def main():
                                (BIOCLIP_CONFIG, BIOCLIP_CONFIG_SHA)):
             paths.append((hf_url(BIOCLIP_REPO, BIOCLIP_REVISION, file),
                           model_path / file, checksum))
-    elif args.kind == "birdnet":
+    else:
         # The mirror's bytes are checked against the official BirdNET 1.7.0
         # downloader's published checksums before placement in its local cache.
         base = args.cache / "birdnet" / "acoustic-models" / "v3.0"
@@ -75,10 +73,6 @@ def main():
             (hf_url(BIRDNET_REPO, BIRDNET_REV, LABEL_NAME),
              base / f"labels_raw-{LABEL_SHA[:12]}.csv", LABEL_SHA),
         ]
-    else:
-        shards = FIRST_SHARDS if args.kind == "ssw60-first" else SHARDS
-        paths = [(hf_url(REPO, REVISION, path, dataset=True), args.cache / "ssw60" / path,
-                  SHARDS[path]) for path in shards]
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
         for task in [pool.submit(fetch, *path) for path in paths]:
             task.result()

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="498" viewBox="0 0 1120 498" role="img" aria-labelledby="title desc" lang="zh-CN">
   <title id="title">三种输入模式与参数分布</title>
-  <desc id="desc">仅图像时遮蔽音频，标记为 1 和 0；仅音频时遮蔽图像，标记为 0 和 1；联合预测两路标记均为 1。三种模式共用分类头。</desc>
+  <desc id="desc">仅图像时遮蔽音频，标记为 1 和 0；仅音频时遮蔽图像，标记为 0 和 1；联合预测两路标记均为 1。三种模式共用两层 MLP 分类头（258 → 256 → 60），输出 60 类 logits，再按输入模式做温度校准并通过 Softmax 得到概率。</desc>
   <defs>
     <style>
       text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
@@ -52,15 +52,18 @@
   <rect x="616" y="269" width="48" height="48" rx="6" class="audio" stroke-width="1.7"/>
   <text x="640" y="300" class="label green">1</text>
   <path class="line" d="M675 293H728"/>
-  <rect x="731" y="125" width="202" height="192" rx="10" class="fit" stroke-width="1.7"/>
-  <text x="832" y="168" class="head warm">共享分类头</text>
-  <text x="832" y="201" class="label">258 → 256 → 60</text>
-  <path class="rule" d="M745 221H919"/>
-  <text x="832" y="256" class="small">按输入模式</text>
-  <text x="832" y="284" class="small">分别校准温度</text>
-  <path class="line" d="M935 220H971"/>
-  <text x="1032" y="205" class="head">60 类</text>
-  <text x="1032" y="237" class="label">概率分布</text>
+  <rect x="731" y="125" width="168" height="192" rx="10" class="fit" stroke-width="1.7"/>
+  <text x="815" y="190" class="head warm">共享分类头</text>
+  <text x="815" y="226" class="label">两层 MLP</text>
+  <text x="815" y="259" class="label">258 → 256 → 60</text>
+  <path class="line" d="M902 221H918V149H945"/>
+  <text x="1012" y="156" class="label">60 类 logits</text>
+  <path class="line" d="M1012 165V184"/>
+  <rect x="929" y="187" width="166" height="73" rx="9" class="op" stroke-width="1.7"/>
+  <text x="1012" y="217" class="label purple">分模式温度校准</text>
+  <text x="1012" y="242" class="small">+ Softmax</text>
+  <path class="line" d="M1012 263V281"/>
+  <text x="1012" y="308" class="label">60 类概率</text>
   <path class="rule" d="M22 346H1098"/>
   <text x="26" y="386" class="label left">分类模型参数分布</text>
   <text x="969" y="386" class="label">共 673,852 个参数</text>
