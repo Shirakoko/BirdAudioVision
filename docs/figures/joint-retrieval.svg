@@ -12,7 +12,7 @@
 <text x="1096" y="38" text-anchor="end" font-size="18" class="muted">1,847 对声画　·　两个检索方向等权平均</text>
 <line x1="22.00" y1="58" x2="1098.00" y2="58" class="rule"/>
 <text x="24" y="106" text-anchor="start" font-size="19" class="head">查询范围</text>
-<text x="994" y="106" text-anchor="middle" font-size="19" class="head">联合训练增量</text>
+<text x="994" y="106" text-anchor="middle" font-size="19" class="head">联合训练 − 仅 CE</text>
 <line x1="325.00" y1="121" x2="325.00" y2="418" class="rule"/>
 <text x="325.0" y="106" text-anchor="middle" font-size="17" class="muted">0%</text>
 <line x1="435.00" y1="121" x2="435.00" y2="418" class="rule"/>
@@ -26,7 +26,7 @@
 <line x1="875.00" y1="121" x2="875.00" y2="418" class="rule"/>
 <text x="875.0" y="106" text-anchor="middle" font-size="17" class="muted">100%</text>
 <text x="24" y="169" text-anchor="start" font-size="21" class="head">Recall@1</text>
-<text x="994" y="169" text-anchor="middle" font-size="19" class="head green">+10.52 个百分点</text>
+<text x="994" y="169" text-anchor="middle" font-size="19" class="head green">+10.52%</text>
 <text x="302" y="148" text-anchor="end" font-size="18" class="head blue">仅 CE</text>
 <rect x="325" y="131" width="240.26" height="22" rx="10" class="img" stroke-width="1.6"/>
 <text x="581.2589785237321" y="149" text-anchor="start" font-size="20" class="head blue">43.68%</text>
@@ -34,7 +34,7 @@
 <rect x="325" y="169" width="298.13" height="22" rx="10" class="audio" stroke-width="1.6"/>
 <text x="639.1275942970583" y="187" text-anchor="start" font-size="20" class="head green">54.21%</text>
 <text x="24" y="278" text-anchor="start" font-size="21" class="head">Recall@5</text>
-<text x="994" y="278" text-anchor="middle" font-size="19" class="head green">+7.43 个百分点</text>
+<text x="994" y="278" text-anchor="middle" font-size="19" class="head green">+7.43%</text>
 <text x="302" y="257" text-anchor="end" font-size="18" class="head blue">仅 CE</text>
 <rect x="325" y="240" width="318.43" height="22" rx="10" class="img" stroke-width="1.6"/>
 <text x="659.4262768453348" y="258" text-anchor="start" font-size="20" class="head blue">57.90%</text>
@@ -42,7 +42,7 @@
 <rect x="325" y="278" width="359.27" height="22" rx="10" class="audio" stroke-width="1.6"/>
 <text x="700.2717920952897" y="296" text-anchor="start" font-size="20" class="head green">65.32%</text>
 <text x="24" y="387" text-anchor="start" font-size="21" class="head">Recall@10</text>
-<text x="994" y="387" text-anchor="middle" font-size="19" class="head green">+5.54 个百分点</text>
+<text x="994" y="387" text-anchor="middle" font-size="19" class="head green">+5.54%</text>
 <text x="302" y="366" text-anchor="end" font-size="18" class="head blue">仅 CE</text>
 <rect x="325" y="349" width="340.81" height="22" rx="10" class="img" stroke-width="1.6"/>
 <text x="681.8094206821874" y="367" text-anchor="start" font-size="20" class="head blue">61.97%</text>
