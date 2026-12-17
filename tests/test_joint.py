@@ -10,7 +10,7 @@ from birdvision import gate
 from birdvision.align import infonce
 from birdvision.fusion import MODES, FusionNet, paired_infonce, train_fusion
 from birdvision.joint import fold_splits
-from birdvision.joint_eval import COMPARISONS, paired_intervals
+from birdvision.joint_eval import COMPARISONS, complete_predictions, paired_intervals
 from birdvision.manifest import Species, sha_file
 from birdvision.policy import load_policy
 from birdvision.predict import classify
@@ -113,6 +113,23 @@ class GateTests(unittest.TestCase):
         np.testing.assert_allclose(p, .5)
         with self.assertRaises(ValueError):
             gate.validate_gate(dict(policy, scale=[0.] * 6))
+
+    def test_inference_controls_share_image_predictions_for_silent_clips(self):
+        from types import SimpleNamespace
+
+        x, image, fusion = self.inputs
+        constant = gate.fit_gate((np.zeros_like(x), image, fusion), np.arange(12) % 3)
+        fixed, alpha = gate.mix(self.inputs, constant)
+        np.testing.assert_allclose(alpha, alpha[0])
+        adaptive, _ = gate.mix(self.inputs, self.policy)
+        sound = np.arange(12) % 3 != 0
+        data = SimpleNamespace(image=self.x, audio=self.a, sound=sound,
+                               test=np.arange(12), species=self.stored["names"])
+        controls = (np.exp(image), fixed, adaptive)
+        full = complete_predictions(data, self.model, self.temp, [p[sound] for p in controls])
+        for output, paired in zip(full, controls, strict=True):
+            np.testing.assert_allclose(output[sound], paired[sound])
+            np.testing.assert_allclose(output[~sound], np.exp(image[~sound]), atol=1e-6)
 
     def test_bound_gate_rejects_changed_model_and_feature_order(self):
         with TemporaryDirectory() as tmp:

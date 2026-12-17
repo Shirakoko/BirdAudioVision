@@ -54,6 +54,15 @@ $py = ".venv/Scripts/python.exe"
 - `evaluate`：从折外预测拟合门控，验证集选择 JS 阈值；保存每个种子的策略报告、`metrics.json` 和跨种子 `summary.json`。按种子运行可加 `--seed 42`（或 43、44）；单种子不生成跨种子汇总，汇总需省略此参数重跑评测和复算。
 - `verify`：只读重载各折及正式检查点，核对验证指标、温度、门控拟合、测试结果和配对区间。不重训分类模型，不重新解码媒体。
 
+补充推理对照（图 13）需在三个种子的主实验完成后单独运行：
+
+```powershell
+& $py -m birdvision.joint --stage ablate
+& $py scripts/readme_figures.py --joint-only
+```
+
+`ablate` 从已保存的联合训练权重复算仅图像、全局固定权重和逐段门控三种预测，输出 `ablation.json`，不修改主实验报告。绘图脚本读取 `summary.json` 生成图 9、11、12；存在 `ablation.json` 时同时生成图 13。分种子数值和统计方法见[详细报告](joint.md)。
+
 ## 4. 加载检查点推理
 
 将输入文件替换为本地图片或录音。使用 `full` 下的模型，不能用 `fold0` 等折外检查点替代。策略文件仅适配对应种子及训练方式的模型。
@@ -64,7 +73,5 @@ $job = "runs/ssw60-video-joint/42"
 & $py -m birdvision.predict "$job/full/joint.pt" --image bird.jpg --audio call.wav --bioclip .cache/models/bioclip-2 --reliability-report "$job/joint_gate.json"
 & $py -m birdvision.predict "$job/full/ce.pt" --image bird.jpg --audio call.wav --bioclip .cache/models/bioclip-2 --reliability-report "$job/ce_js.json"
 ```
-
-用 `& $py scripts/readme_figures.py --joint-only` 从 `summary.json` 重新生成[项目首页](../README.md)的分类对照、音轨分组和检索结果图。分种子数值和统计方法见[详细报告](joint.md)。
 
 运行自动化测试：`& $py -m unittest discover -s tests -v`。

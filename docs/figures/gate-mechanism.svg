@@ -1,47 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="322" viewBox="0 0 1120 322" role="img" aria-labelledby="title desc" lang="zh-CN">
-  <title id="title">学习门控如何计算最终分类概率</title>
-  <desc id="desc">门控从两路单独预测和投影向量提取六项特征，计算联合预测的权重 α，再将仅图像预测与声画联合预测加权相加。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="664" viewBox="0 0 1120 664" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">从视频帧和音轨到鸟种排名</title>
+  <desc id="desc">以片段 330551241 为例。图像和音频各编码、投影一次。共享分类头分别预测仅音频、仅图像和声画联合三组概率。门控参考两路单独预测和向量相似度，给图像分配 59.63% 的权重，给声画联合分配 40.37%。对 60 个鸟种逐一加权后，棕胁秋沙鸭以 65.84% 排第一，白喉带鹀以 32.94% 排第二。只有一路时直接按该路概率排序。</desc>
   <defs>
     <style>
-      text{fill:#192d43;font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle}
-      .head{font-size:23px;font-weight:700}.small{font-size:17px;fill:#44576e}.label{font-size:19px;font-weight:600}
-      .math{font-family:"Cambria Math","Times New Roman",serif;font-size:25px;font-style:italic}
-      .left{text-anchor:start}.blue{fill:#245895}.green{fill:#106854}.warm{fill:#a34824}.purple{fill:#694390}
-      .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}.fit{fill:#fff0db;stroke:#cf8340}
-      .op{fill:#f2eafb;stroke:#9875b9}.line{stroke:#374f64;stroke-width:2;fill:none;stroke-linejoin:round;marker-end:url(#arr)}
-      .rule{fill:none;stroke:#d7e1e9;stroke-width:1.5}
+      text{fill:#192d43;font-size:20px;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums}
+      .title{font-size:24px;font-weight:700}.bold{font-weight:700}.small{font-size:17px;fill:#44576e}
+      .left{text-anchor:start}.right{text-anchor:end}.blue{fill:#245895}.green{fill:#106854}.purple{fill:#694390}.warm{fill:#a34824}
+      .img{fill:#e0efff;stroke:#5887b9}.aud{fill:#dcf3e9;stroke:#459580}.joint{fill:#f2eafb;stroke:#9875b9}.gate{fill:#fff0db;stroke:#cf8340}
+      rect{stroke-width:1.6}.link{stroke:#374f64;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .rule{stroke:#d7e1e9;stroke-width:1.5;fill:none}.num{fill:#fff;font-weight:700;font-size:17px}
     </style>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#374f64"/></marker>
   </defs>
-  <rect width="1120" height="322" fill="#fff" rx="12"/>
-  <text x="24" y="38" class="head left">从三组预测到最终分类概率</text>
-  <text x="856" y="37" class="small">输入：同一模型的三组校准概率与两路投影向量</text>
-  <path class="rule" d="M22 57H1098"/>
-  <g transform="translate(0 -270)">
-    <rect x="24" y="354" width="174" height="56" rx="10" class="audio" stroke-width="1.7"/>
-    <text x="111" y="389" class="label green">仅音频预测</text>
-    <rect x="24" y="434" width="174" height="56" rx="10" class="img" stroke-width="1.7"/>
-    <text x="111" y="469" class="label blue">仅图像预测</text>
-    <rect x="24" y="514" width="174" height="56" rx="10" class="op" stroke-width="1.7"/>
-    <text x="111" y="549" class="label purple">声画联合预测</text>
-    <path class="line" d="M199 382H265"/>
-    <path class="line" d="M199 462H265"/>
-    <rect x="268" y="350" width="270" height="145" rx="10" class="fit" stroke-width="1.7"/>
-    <text x="403" y="383" class="label warm">六项门控特征</text>
-    <text x="403" y="415" class="small">两路最大概率、两路熵</text>
-    <text x="403" y="442" class="small">JS 散度、投影余弦相似度</text>
-    <text x="403" y="477" class="small">按折外均值和标准差做标准化</text>
-    <path class="line" d="M539 422H597"/>
-    <rect x="600" y="376" width="164" height="92" rx="10" class="fit" stroke-width="1.7"/>
-    <text x="682" y="413" class="label warm">线性层 → σ</text>
-    <text x="682" y="446" class="small">6 个权重 + 偏置</text>
-    <path class="line" d="M765 422H791"/>
-    <text x="778" y="409" class="math green">α</text>
-    <path class="line" d="M224 462V515H776V464H791"/>
-    <path class="line" d="M199 542H945V507"/>
-    <circle cx="224" cy="462" r="4" fill="#315d99"/>
-    <rect x="794" y="372" width="302" height="132" rx="10" class="audio" stroke-width="1.7"/>
-    <text x="945" y="414" class="label green">最终分类概率</text>
-    <text x="945" y="463" class="label blue">(1 − α) × 图像 <tspan class="purple">+ α × 声画联合</tspan></text>
+  <rect width="1120" height="664" rx="12" fill="white"/>
+  <text x="24" y="39" class="title left">分类推理 · 从视频帧和音轨到鸟种排名</text>
+  <text x="1096" y="38" class="small right">片段 330551241　·　联合训练模型 + 学习门控</text>
+  <path class="rule" d="M24 57H1096M24 607H1096"/>
+  <g fill="#304e6b">
+    <circle cx="37" cy="115" r="15"/><circle cx="37" cy="221" r="15"/>
+    <circle cx="37" cy="455" r="15"/><circle cx="37" cy="551" r="15"/>
   </g>
+  <text x="37" y="121" class="num">1</text><text x="67" y="122" class="left bold">提取特征</text>
+  <text x="37" y="227" class="num">2</text><text x="67" y="228" class="left bold">分类预测</text>
+  <text x="37" y="461" class="num">3</text><text x="67" y="462" class="left bold">门控加权</text>
+  <text x="37" y="557" class="num">4</text><text x="67" y="558" class="left bold">候选排序</text>
+
+  <rect x="178" y="77" width="446" height="76" rx="10" class="img"/>
+  <g transform="translate(197 96)" fill="none" stroke="#245895" stroke-width="2.5" stroke-linejoin="round">
+    <rect width="46" height="37" rx="5" style="stroke-width:2.5"/>
+    <circle cx="33" cy="10" r="3.3" fill="#245895"/>
+    <path d="M1 28L15 13L28 27L36 20L45 29"/>
+  </g>
+  <text x="261" y="108" class="left bold blue">视频帧 → BioCLIP 2 → 图像投影</text>
+  <text x="261" y="136" class="left small">768 维图像特征 → 128 维单位向量</text>
+  <rect x="650" y="77" width="446" height="76" rx="10" class="aud"/>
+  <path d="M668 111v8 M675 105v20 M682 96v38 M689 102v26 M696 109v12 M703 99v32 M710 106v18 M717 112v6" stroke="#106854" stroke-width="4" stroke-linecap="round"/>
+  <text x="733" y="108" class="left bold green">音轨 → BirdNET 3 → 音频投影</text>
+  <text x="733" y="136" class="left small">1,280 维音频特征 → 128 维单位向量</text>
+  <path class="link" d="M401 154V180"/><path class="link" d="M873 154V180"/>
+  <rect x="178" y="183" width="918" height="76" rx="10" class="gate"/>
+  <text x="637" y="214" class="bold warm">共享分类头 · 切换输入掩码，分别计算三组预测</text>
+  <text x="637" y="241" class="small">每组对 60 个鸟种打分，经温度校准和 Softmax 转为概率</text>
+  <path class="link" d="M322 260V286"/><path class="link" d="M637 260V286"/><path class="link" d="M952 260V286"/>
+  <rect x="178" y="289" width="288" height="78" rx="10" class="aud"/>
+  <rect x="493" y="289" width="288" height="78" rx="10" class="img"/>
+  <rect x="808" y="289" width="288" height="78" rx="10" class="joint"/>
+  <text x="322" y="318" class="bold green">仅音频</text>
+  <text x="322" y="348">首选：白喉带鹀</text>
+  <text x="637" y="318" class="bold blue">仅图像</text>
+  <text x="637" y="348">首选：棕胁秋沙鸭</text>
+  <text x="952" y="318" class="bold purple">声画联合</text>
+  <text x="952" y="348">首选：白喉带鹀</text>
+  <path class="link" d="M300 368V404"/>
+  <path class="link" d="M637 368V404"/>
+  <path class="link" d="M637 386H410V404"/>
+  <circle cx="637" cy="386" r="4" fill="#245895"/>
+  <path class="link" d="M952 368V404"/>
+  <rect x="178" y="407" width="288" height="96" rx="10" class="gate"/>
+  <text x="322" y="435" class="bold warm">门控计算权重 α</text>
+  <text x="322" y="462" class="small">两路置信度、熵、预测分歧</text>
+  <text x="322" y="487" class="small">以及投影向量的相似度</text>
+  <path class="link" d="M467 455H490"/>
+  <rect x="493" y="407" width="603" height="96" rx="10" fill="#f7f9fc" stroke="#9eb2c7"/>
+  <text x="637" y="441" class="bold blue">图像概率 × 59.63%</text>
+  <text x="794" y="442" class="title">+</text>
+  <text x="952" y="441" class="bold purple">联合概率 × 40.37%</text>
+  <text x="794" y="480">对每个鸟种分别加权，得到 60 个最终概率</text>
+  <path class="link" d="M794 504V525"/>
+  <rect x="178" y="528" width="918" height="57" rx="10" fill="#f4f8fc" stroke="#bccddd"/>
+  <text x="322" y="564" class="bold">按概率降序取前 K 名</text>
+  <text x="637" y="564" class="bold green">1　棕胁秋沙鸭　65.84%</text>
+  <text x="952" y="564">2　白喉带鹀　32.94%</text>
+  <text x="24" y="643" class="left bold">只有一路输入时</text>
+  <text x="188" y="643">→</text>
+  <text x="222" y="643" class="left">仅编码和投影可用的一路</text>
+  <text x="488" y="643">→</text>
+  <text x="523" y="643" class="left">按对应模式分类、校准</text>
+  <text x="770" y="643">→</text>
+  <text x="805" y="643" class="left">跳过门控，直接排序</text>
 </svg>

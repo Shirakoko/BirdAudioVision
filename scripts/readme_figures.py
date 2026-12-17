@@ -2,7 +2,9 @@
 
 import argparse
 import json
+from math import ceil, floor, isclose
 from pathlib import Path
+from statistics import mean
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,6 +195,68 @@ def quality_effects(report):
                   "联合训练模型　·　按发布方标记比较 Top-1 准确率", "；".join(alt), elems, 463)
 
 
+def image_comparison(report, ablation):
+    runs = ablation["runs"]
+    results = report["results"]
+    base, gated = (results[k]["all"]["top1"]["mean"] for k in ("A", "E5"))
+    if ([r["seed"] for r in runs] != report["seeds"]
+            or not isclose(mean(r["top1"]["E5"] for r in runs), gated)):
+        raise ValueError("Ablation and main report do not match")
+    elems, alt = [], []
+    cards = [
+        ("独立图像基线", f"{base:.2%}", "img", "blue"),
+        ("声画模型 + 学习门控", f"{gated:.2%}", "audio", "green"),
+        ("Top-1 差值", delta(100 * (gated - base)), "op", "purple"),
+    ]
+    for i, (title, value, box, color) in enumerate(cards):
+        x = 24 + i * 364
+        alt.append(f"{title}：{value}")
+        elems += [panel(x, 80, 344, 100, box),
+                  label(x + 172, 114, title, "middle", 20, "head " + color),
+                  label(x + 172, 158, value, "middle", 30, "head " + color)]
+
+    rows = [("A", "独立图像基线", "BioCLIP 2 + 逻辑回归", base),
+            ("I", "同一模型 · 只看图像", "推理时关闭音频", mean(r["top1"]["I"] for r in runs)),
+            ("C", "同一模型 · 全局混合", "所有有声视频共用一个权重", mean(r["top1"]["C"] for r in runs))]
+    comparisons = report["comparisons"] | ablation["comparisons"]
+    bounds = [100 * b for k, *_ in rows for b in comparisons["E5-" + k]["cluster_bootstrap_95"]]
+    left, right = min(0, floor(min(bounds))), max(1, ceil(max(bounds)))
+
+    def scale(v):
+        return 440 + (v - left) * 396 / (right - left)
+
+    elems += [label(24, 226, "Top-1 差值 ＝ 声画门控准确率 − 对照准确率", size=21, cls="head"),
+              label(24, 270, "对照方案", size=19, cls="head"),
+              label(344, 270, "对照 Top-1", "middle", 19, "head"),
+              label(984, 270, "差值与 95% 置信区间", "middle", 18, "head")]
+    for tick in range(left, right + 1):
+        x = scale(tick)
+        elems += [line(x, 286, x, 526, "zero" if tick == 0 else "rule"),
+                  label(x, 270, delta(tick, 0), "middle", 18, "muted")]
+    for i, (key, name, detail, score) in enumerate(rows):
+        y = 326 + 80 * i
+        item = comparisons["E5-" + key]
+        value = 100 * item["delta_top1"]
+        lo, hi = (100 * v for v in item["cluster_bootstrap_95"])
+        interval = f"[{delta(lo)}, {delta(hi)}]"
+        alt.append(f"{name} {score:.2%}，门控相对该对照 {delta(value)}，95% 区间 {interval}")
+        elems += [line(22, y - 40, 1098, y - 40, "rule"),
+                  label(24, y - 4, name, size=20, cls="head"),
+                  label(24, y + 23, detail, size=17, cls="muted"),
+                  label(344, y + 7, f"{score:.2%}", "middle", 21, "head"),
+                  line(scale(lo), y, scale(hi), y, "gain"),
+                  line(scale(lo), y - 7, scale(lo), y + 7, "gain"),
+                  line(scale(hi), y - 7, scale(hi), y + 7, "gain"),
+                  dot(scale(value), y, "green"),
+                  label(984, y - 4, delta(value), "middle", 22, "head green"),
+                  label(984, y + 23, interval, "middle", 18, "muted")]
+    elems += [line(22, 526, 1098, 526, "rule"),
+              label(560, 563, "圆点表示平均差值，横线表示按来源组重采样的 95% 置信区间。差值按未舍入的准确率计算。",
+                    "middle", 18, "muted")]
+    result_figure("joint-image.svg", "鸟种分类 · 声画门控与纯图像基线",
+                  "SSW60 官方测试集　·　Top-1 准确率", "；".join(alt), elems, 590)
+
+
 def retrieval_effects(report):
     metrics = report["retrieval"]
     elems = [label(24, 106, "查询范围", size=19, cls="head"),
@@ -231,6 +295,10 @@ def main():
     joint_effects(report)
     quality_effects(report)
     retrieval_effects(report)
+    if (ROOT / "runs/ssw60-video-joint/ablation.json").exists():
+        image_comparison(report, read("ssw60-video-joint/ablation.json"))
+    else:
+        print("Skipping joint-image.svg: run python -m birdvision.joint --stage ablate first.")
 
 
 if __name__ == "__main__":

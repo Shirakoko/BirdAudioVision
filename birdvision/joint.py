@@ -115,10 +115,15 @@ def main():
     parser.add_argument("--run", type=Path, default=Path("runs/ssw60-video"))
     parser.add_argument("--output", type=Path, default=Path("runs/ssw60-video-joint"))
     parser.add_argument("--seed", type=int, choices=SEEDS)
-    parser.add_argument("--stage", choices=("train", "evaluate", "verify", "all"), default="all")
+    parser.add_argument("--stage", choices=("train", "evaluate", "verify", "ablate", "all"), default="all")
     args = parser.parse_args()
+    if args.stage == "ablate" and args.seed is not None:
+        parser.error("ablate requires all three seeds; omit --seed")
     torch.set_num_threads(4)
     data = VideoData(args.dataset, args.raw, args.run)
+    if args.stage == "ablate":
+        from .joint_eval import ablate
+        return ablate(data, args.output)
     seeds = (args.seed,) if args.seed else SEEDS
     if args.stage in ("train", "all"):
         for seed in seeds:

@@ -53,7 +53,7 @@ def checked_model(data, folder, seed, split, name):
     return model, stored["temperature"]
 
 
-def oof_policy(data, root, seed, name, splits):
+def oof_inputs(data, root, seed, name, splits):
     chunks, indices = [], []
     for folder, *split in splits[1:]:
         model, temps = checked_model(data, root / folder, seed, split, name)
@@ -65,7 +65,7 @@ def oof_policy(data, root, seed, name, splits):
     if not np.array_equal(np.sort(ids), data.paired(data.train)):
         raise ValueError("Incomplete or repeated cross-fitted pairs")
     inputs = tuple(np.concatenate(v) for v in zip(*chunks, strict=True))
-    return gate.fit_gate(inputs, data.y[ids])
+    return inputs, data.y[ids]
 
 
 def score(y, p, species):
@@ -91,7 +91,7 @@ def policies(data, root, seed, name, splits, verify):
     z = scores_for_modes(model, data.image[val], data.audio[val])
     cutoff, _ = choose_cutoff(z, temps, data.y[val])
     js = {"method": METHOD, "js_cutoff": cutoff}
-    learned = oof_policy(data, root, seed, name, splits)
+    learned = gate.fit_gate(*oof_inputs(data, root, seed, name, splits))
     for suffix, policy in (("js", js), ("gate", learned)):
         path = root / f"{name}_{suffix}.json"
         policy["checkpoint_sha256"] = digest
@@ -104,23 +104,30 @@ def policies(data, root, seed, name, splits, verify):
 
 
 @torch.no_grad()
+def complete_predictions(data, model, temps, paired_probs):
+    """Insert the same image-only predictions for videos without sound."""
+    sound = data.sound[data.test]
+    silent = data.test[~sound]
+    image_logits = model(data.image[silent], data.audio[silent], mode_mask(len(silent), "image_only"))
+    image_probs = softmax(image_logits.numpy() / temps["image_only"], axis=1)
+    outputs = []
+    for p in paired_probs:
+        full = np.empty((len(sound), len(data.species)))
+        full[sound], full[~sound] = p, image_probs
+        outputs.append(full)
+    return outputs
+
+
+@torch.no_grad()
 def predictions(data, model, temps, js, learned):
     paired = data.paired(data.test)
-    sound = data.sound[data.test]
     x, a = data.image[paired], data.audio[paired]
     inputs, z = gate.gate_inputs(model, x, a, temps)
     fallback, switched = route(z, temps, js["js_cutoff"])
     mixture, alpha = gate.mix(inputs, learned)
     zi, za = model.projection(x, a)
     retrieval_scores = retrieval(zi, za, data.labels[paired], genuine=True)
-    silent = data.test[~sound]
-    image_logits = model(data.image[silent], data.audio[silent], mode_mask(len(silent), "image_only"))
-    image_probs = softmax(image_logits.numpy() / temps["image_only"], axis=1)
-    outputs = []
-    for p in (np.exp(inputs[2]), fallback, mixture):
-        full = np.empty((len(sound), len(data.species)))
-        full[sound], full[~sound] = p, image_probs
-        outputs.append(full)
+    outputs = complete_predictions(data, model, temps, (np.exp(inputs[2]), fallback, mixture))
     weights = {}
     for q in ("reliable", "unreliable", "all"):
         w = alpha if q == "all" else alpha[data.quality[paired] == q]
@@ -163,20 +170,49 @@ def stats(values):
     return {"mean": float(np.mean(values)), "sd": float(np.std(values, ddof=1))}
 
 
-def paired_intervals(correct, groups):
+def paired_intervals(correct, groups, comparisons=COMPARISONS):
     """Resample sources, not seed x clip rows. Match each seed on each clip first."""
     clusters = group_clusters([(g,) for g in groups])
     sizes = np.bincount(clusters)
     draws = np.random.default_rng(42).integers(len(sizes), size=(3000, len(sizes)))
     counts = sizes[draws].sum(1)
     out = {}
-    for key in COMPARISONS:
+    for key in comparisons:
         a, b = key.split("-")
         delta = np.mean([s[a].astype(float) - s[b] for s in correct], axis=0)
         boot = np.bincount(clusters, weights=delta)[draws].sum(1) / counts
         out[key] = {"delta_top1": float(delta.mean()), "clusters": len(sizes),
                     "cluster_bootstrap_95": np.quantile(boot, [.025, .975]).tolist()}
     return out
+
+
+def ablate(data, output):
+    """Compare the saved joint gate to image-only and intercept-only controls."""
+    paired = data.paired(data.test)
+    reports, correct = [], []
+    for seed in SEEDS:
+        root = output / str(seed)
+        splits = list(data.splits(seed))
+        model, temps = checked_model(data, root / "full", seed, splits[0][1:], "joint")
+        learned = load_policy(root / "joint_gate.json", root / "full/joint.pt")
+        (x, image, fusion), y = oof_inputs(data, root, seed, "joint", splits)
+        # Zeroing the features leaves only the unpenalized intercept to fit on OOF pairs.
+        constant = gate.fit_gate((np.zeros_like(x), image, fusion), y)
+        inputs, _ = gate.gate_inputs(model, data.image[paired], data.audio[paired], temps)
+        fixed, alpha = gate.mix(inputs, constant)
+        adaptive, _ = gate.mix(inputs, learned)
+        probs = complete_predictions(data, model, temps, (np.exp(inputs[1]), fixed, adaptive))
+        hits = {k: p.argmax(1) == data.y[data.test]
+                for k, p in zip(("I", "C", "E5"), probs, strict=True)}
+        top1 = {k: float(v.mean()) for k, v in hits.items()}
+        saved = read_json(root / "metrics.json")
+        same(top1["E5"], saved["results"]["E5"]["all"]["top1"], "joint gate Top-1")
+        reports.append({"seed": seed, "alpha": float(alpha[0]), "top1": top1})
+        correct.append(hits)
+    comparisons = paired_intervals(correct, data.groups[data.test], ("E5-I", "E5-C"))
+    report = {"runs": reports, "comparisons": comparisons}
+    write_json(output / "ablation.json", report)
+    print(report)
 
 
 def summary(reports, correct, groups):

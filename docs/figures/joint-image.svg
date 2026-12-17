@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">鸟种分类 · 声画门控与纯图像基线</title><desc id="desc">独立图像基线：90.14%；声画模型 + 学习门控：91.59%；Top-1 差值：+1.44%；独立图像基线 90.14%，门控相对该对照 +1.44%，95% 区间 [+0.57%, +2.32%]；同一模型 · 只看图像 89.01%，门控相对该对照 +2.58%，95% 区间 [+1.81%, +3.42%]；同一模型 · 全局混合 89.23%，门控相对该对照 +2.36%，95% 区间 [+1.80%, +2.94%]</desc>
+<style>
+    text{fill:#192d43;font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}
+    .head{font-weight:700}.muted{fill:#44576e}
+    .blue{fill:#245895}.green{fill:#106854}.purple{fill:#694390}.warm{fill:#a34824}
+    .img{fill:#e0efff;stroke:#5887b9}.audio{fill:#dcf3e9;stroke:#459580}
+    .fit{fill:#fff0db;stroke:#cf8340}.op{fill:#f2eafb;stroke:#9875b9}
+    .rule{stroke:#d7e1e9;stroke-width:1.5}.zero{stroke:#52667b;stroke-width:2}
+    .gain{stroke:#147761;stroke-width:3}.neutral{stroke:#52667b;stroke-width:3}</style><rect width="1120" height="590" fill="#fff" rx="12"/>
+<text x="24" y="39" text-anchor="start" font-size="23" class="head">鸟种分类 · 声画门控与纯图像基线</text>
+<text x="1096" y="38" text-anchor="end" font-size="18" class="muted">SSW60 官方测试集　·　Top-1 准确率</text>
+<line x1="22.00" y1="58" x2="1098.00" y2="58" class="rule"/>
+<rect x="24" y="80" width="344" height="100" rx="10" class="img" stroke-width="1.6"/>
+<text x="196" y="114" text-anchor="middle" font-size="20" class="head blue">独立图像基线</text>
+<text x="196" y="158" text-anchor="middle" font-size="30" class="head blue">90.14%</text>
+<rect x="388" y="80" width="344" height="100" rx="10" class="audio" stroke-width="1.6"/>
+<text x="560" y="114" text-anchor="middle" font-size="20" class="head green">声画模型 + 学习门控</text>
+<text x="560" y="158" text-anchor="middle" font-size="30" class="head green">91.59%</text>
+<rect x="752" y="80" width="344" height="100" rx="10" class="op" stroke-width="1.6"/>
+<text x="924" y="114" text-anchor="middle" font-size="20" class="head purple">Top-1 差值</text>
+<text x="924" y="158" text-anchor="middle" font-size="30" class="head purple">+1.44%</text>
+<text x="24" y="226" text-anchor="start" font-size="21" class="head">Top-1 差值 ＝ 声画门控准确率 − 对照准确率</text>
+<text x="24" y="270" text-anchor="start" font-size="19" class="head">对照方案</text>
+<text x="344" y="270" text-anchor="middle" font-size="19" class="head">对照 Top-1</text>
+<text x="984" y="270" text-anchor="middle" font-size="18" class="head">差值与 95% 置信区间</text>
+<line x1="440.00" y1="286" x2="440.00" y2="526" class="zero"/>
+<text x="440.0" y="270" text-anchor="middle" font-size="18" class="muted">0%</text>
+<line x1="539.00" y1="286" x2="539.00" y2="526" class="rule"/>
+<text x="539.0" y="270" text-anchor="middle" font-size="18" class="muted">+1%</text>
+<line x1="638.00" y1="286" x2="638.00" y2="526" class="rule"/>
+<text x="638.0" y="270" text-anchor="middle" font-size="18" class="muted">+2%</text>
+<line x1="737.00" y1="286" x2="737.00" y2="526" class="rule"/>
+<text x="737.0" y="270" text-anchor="middle" font-size="18" class="muted">+3%</text>
+<line x1="836.00" y1="286" x2="836.00" y2="526" class="rule"/>
+<text x="836.0" y="270" text-anchor="middle" font-size="18" class="muted">+4%</text>
+<line x1="22.00" y1="286" x2="1098.00" y2="286" class="rule"/>
+<text x="24" y="322" text-anchor="start" font-size="20" class="head">独立图像基线</text>
+<text x="24" y="349" text-anchor="start" font-size="17" class="muted">BioCLIP 2 + 逻辑回归</text>
+<text x="344" y="333" text-anchor="middle" font-size="21" class="head">90.14%</text>
+<line x1="496.25" y1="326" x2="670.00" y2="326" class="gain"/>
+<line x1="496.25" y1="319" x2="496.25" y2="333" class="gain"/>
+<line x1="670.00" y1="319" x2="670.00" y2="333" class="gain"/>
+<circle cx="583.03" cy="326" r="6" class="green"/>
+<text x="984" y="322" text-anchor="middle" font-size="22" class="head green">+1.44%</text>
+<text x="984" y="349" text-anchor="middle" font-size="18" class="muted">[+0.57%, +2.32%]</text>
+<line x1="22.00" y1="366" x2="1098.00" y2="366" class="rule"/>
+<text x="24" y="402" text-anchor="start" font-size="20" class="head">同一模型 · 只看图像</text>
+<text x="24" y="429" text-anchor="start" font-size="17" class="muted">推理时关闭音频</text>
+<text x="344" y="413" text-anchor="middle" font-size="21" class="head">89.01%</text>
+<line x1="618.79" y1="406" x2="778.69" y2="406" class="gain"/>
+<line x1="618.79" y1="399" x2="618.79" y2="413" class="gain"/>
+<line x1="778.69" y1="399" x2="778.69" y2="413" class="gain"/>
+<circle cx="695.42" cy="406" r="6" class="green"/>
+<text x="984" y="402" text-anchor="middle" font-size="22" class="head green">+2.58%</text>
+<text x="984" y="429" text-anchor="middle" font-size="18" class="muted">[+1.81%, +3.42%]</text>
+<line x1="22.00" y1="446" x2="1098.00" y2="446" class="rule"/>
+<text x="24" y="482" text-anchor="start" font-size="20" class="head">同一模型 · 全局混合</text>
+<text x="24" y="509" text-anchor="start" font-size="17" class="muted">所有有声视频共用一个权重</text>
+<text x="344" y="493" text-anchor="middle" font-size="21" class="head">89.23%</text>
+<line x1="618.52" y1="486" x2="730.88" y2="486" class="gain"/>
+<line x1="618.52" y1="479" x2="618.52" y2="493" class="gain"/>
+<line x1="730.88" y1="479" x2="730.88" y2="493" class="gain"/>
+<circle cx="673.28" cy="486" r="6" class="green"/>
+<text x="984" y="482" text-anchor="middle" font-size="22" class="head green">+2.36%</text>
+<text x="984" y="509" text-anchor="middle" font-size="18" class="muted">[+1.80%, +2.94%]</text>
+<line x1="22.00" y1="526" x2="1098.00" y2="526" class="rule"/>
+<text x="560" y="563" text-anchor="middle" font-size="18" class="muted">圆点表示平均差值，横线表示按来源组重采样的 95% 置信区间。差值按未舍入的准确率计算。</text>
+</svg>
